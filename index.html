@@ -287,6 +287,9 @@
                 <button type="button" onclick="toggleCloudPanel()" class="bg-[#e1001a] hover:bg-[#b80015] text-white font-semibold py-2 px-5 rounded-xl shadow-sm text-sm transition-colors inline-flex items-center">
                     <i class="fa-solid fa-cloud mr-2"></i> Cloud-Sync (Mehrere Geräte)
                 </button>
+                <button type="button" onclick="openContactsModal()" class="bg-[#00743b] hover:bg-[#00592d] text-white font-semibold py-2 px-5 rounded-xl shadow-sm text-sm transition-colors inline-flex items-center">
+                    <i class="fa-solid fa-address-book mr-2"></i> Wichtige Kontakte
+                </button>
                 <button type="button" onclick="openLauncherHelpModal()" class="bg-amber-100 hover:bg-amber-200 text-amber-950 font-semibold py-2 px-5 rounded-xl shadow-sm text-sm border border-amber-300 transition-colors inline-flex items-center">
                     <i class="fa-solid fa-terminal mr-2 text-[#00743b]"></i> PC-Starter (.cmd) &amp; Startanleitung
                 </button>
@@ -1430,6 +1433,19 @@
                         </div>
                     </div>
 
+                    <!-- Wichtige Kontakte (Schnellzugriff mit Direktwahl für Tagesverantwortliche) -->
+                    <div id="tv-important-contacts-bar" class="bg-white border border-[#00743b]/30 rounded-xl p-3 sm:p-3.5 shadow-2xs">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-extrabold text-[#004724] uppercase tracking-wider flex items-center">
+                                <i class="fa-solid fa-phone-volume text-[#e1001a] mr-1.5"></i> Wichtige Kontakte (Heimrunden &amp; Hausdienst)
+                            </span>
+                            <button type="button" onclick="switchMainTab('settings')" class="text-[11px] text-[#00743b] hover:underline font-semibold">
+                                <i class="fa-solid fa-pen-to-square mr-1"></i> Bearbeiten
+                            </button>
+                        </div>
+                        <div id="tv-contacts-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+                    </div>
+
                     <div id="tv-detail-content" class="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
                         <!-- Rendered dynamically by renderTvDetailOverview() -->
                     </div>
@@ -1816,6 +1832,29 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- 5. Wichtige Kontakte (Heimrunden & Hausdienst) -->
+                <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3">
+                        <div>
+                            <h3 class="text-base font-extrabold text-gray-900 flex items-center">
+                                <i class="fa-solid fa-address-book text-[#e1001a] mr-2"></i> 5. Wichtige Kontaktdaten (Heimrunden &amp; Hausdienst)
+                            </h3>
+                            <p class="text-xs text-gray-600">Diese Kontakte sind jederzeit über den Button „Wichtige Kontakte“ oben sowie direkt in der Ansicht „Tagesverantwortliche“ abrufbar.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                        <input type="text" id="settings-new-contact-role" class="border-gray-300 rounded-xl p-2 text-xs bg-white border font-semibold" placeholder="Funktion / Halle (z.B. Hausdienst ...)">
+                        <input type="text" id="settings-new-contact-name" class="border-gray-300 rounded-xl p-2 text-xs bg-white border" placeholder="Vorname Nachname">
+                        <input type="text" id="settings-new-contact-phone" onkeydown="if(event.key==='Enter'){event.preventDefault(); addAdminContact();}" class="border-gray-300 rounded-xl p-2 text-xs bg-white border font-mono" placeholder="Telefon (z.B. 079 123 45 67)">
+                        <button type="button" onclick="addAdminContact()" class="bg-[#00743b] hover:bg-[#00592d] text-white font-bold px-4 py-2 rounded-xl text-xs whitespace-nowrap">
+                            <i class="fa-solid fa-plus mr-1"></i> Kontakt hinzufügen
+                        </button>
+                    </div>
+
+                    <div id="settings-contacts-list" class="space-y-2"></div>
+                </div>
             </div>
         </div> <!-- Ende view-settings -->
 
@@ -1826,6 +1865,32 @@
                     Schliessen <i class="fa-solid fa-xmark ml-1"></i>
                 </button>
                 <img id="fb-lightbox-img" src="" alt="Vergrösserte Ansicht" class="max-w-full max-h-[85vh] rounded-xl shadow-2xl border-2 border-white">
+            </div>
+        </div>
+
+        <!-- Modal: Wichtige Kontaktdaten -->
+        <div id="contacts-modal" onclick="closeContactsModal()" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden border border-gray-200" onclick="event.stopPropagation()">
+                <div class="h-2.5 w-full svl-header-stripe"></div>
+                <div class="p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b pb-3">
+                        <h3 class="text-lg font-extrabold text-gray-900 flex items-center">
+                            <i class="fa-solid fa-address-book text-[#00743b] mr-2"></i> Wichtige Kontaktdaten
+                        </h3>
+                        <button type="button" onclick="closeContactsModal()" class="text-gray-400 hover:text-gray-700 text-lg">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <div id="contacts-modal-list" class="space-y-2.5 max-h-[65vh] overflow-y-auto"></div>
+                    <div class="flex items-center justify-between pt-2 border-t text-xs">
+                        <button type="button" onclick="closeContactsModal(); switchMainTab('settings');" class="text-[#00743b] hover:underline font-semibold">
+                            <i class="fa-solid fa-sliders mr-1"></i> Kontakte in Einstellungen verwalten
+                        </button>
+                        <button type="button" onclick="closeContactsModal()" class="bg-[#00743b] hover:bg-[#00592d] text-white font-bold px-5 py-2 rounded-xl text-sm">
+                            Schliessen
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -2003,6 +2068,7 @@
         // State variables
         let teams = []; 
         let teamSettings = {}; 
+        let playerIds = {}; // { teamId: { playerName: personId } }
         let homeGames = {}; 
         let currentPlan = []; 
         let roundLogs = []; // Array von { id, dateKey, title, location, kiosk: {...}, finance: {...} }
@@ -2026,9 +2092,20 @@
             { id: 'def_t8', phase: 'Nach Spielende', text: 'Halle, Garderoben & Kiosk kontrollieren und abschliessen' }
         ];
 
+        const DEFAULT_IMPORTANT_CONTACTS = [
+            { id: 'cnt_whl', role: 'Heimrunden WHL', name: 'Christoph Senn', phone: '076 226 14 53' },
+            { id: 'cnt_lengnau', role: 'Hausdienst Rietwise Lengnau', name: 'Fridolin Jeggli', phone: '079 633 39 76' },
+            { id: 'cnt_baden', role: 'Hausdienst BBBaden', name: 'André Schärer', phone: '056 203 43 18' }
+        ];
+
+        function formatDefaultContactsText(contacts) {
+            return (contacts || []).map(c => `${c.role}: ${c.name} (${c.phone})`).join(' • ');
+        }
+
         function getDefaultAdminSettings() {
             return {
                 defaultTasks: DEFAULT_ADMIN_TASKS.map(t => Object.assign({}, t)),
+                importantContacts: DEFAULT_IMPORTANT_CONTACTS.map(c => Object.assign({}, c)),
                 autoInsertDefaultTasks: false,
                 defaultFirstKickoff: '09:00',
                 defaultGameIntervalMin: 55,
@@ -2046,7 +2123,7 @@
                 defaultLockerCount: 4,
                 defaultLockerStart: 1,
                 defaultRefFeePerGame: 30,
-                defaultRoundNotes: ''
+                defaultRoundNotes: formatDefaultContactsText(DEFAULT_IMPORTANT_CONTACTS)
             };
         }
 
@@ -2060,6 +2137,9 @@
                     adminSettings = Object.assign(getDefaultAdminSettings(), parsed);
                     if (!Array.isArray(adminSettings.defaultTasks)) {
                         adminSettings.defaultTasks = getDefaultAdminSettings().defaultTasks;
+                    }
+                    if (!Array.isArray(adminSettings.importantContacts)) {
+                        adminSettings.importantContacts = getDefaultAdminSettings().importantContacts;
                     }
                     if (parsed.financeFloatCounts) {
                         financeSettings.floatCounts = Object.assign({}, DEFAULT_FLOAT_COUNTS, parsed.financeFloatCounts);
@@ -2117,10 +2197,15 @@
             if (!teamSettings[teamId]) {
                 const nameLower = teamName.toLowerCase();
                 const isJun = nameLower.includes(' u') || nameLower.includes('junioren');
-                const isAJun = isJun && (nameLower.includes('u21') || nameLower.match(/\ba\b/) || nameLower.includes('a-jun'));
+                const isAJun = Boolean(isJun && (nameLower.includes('u21') || nameLower.match(/\ba\b/) || nameLower.includes('a-jun')));
                 
-                teamSettings[teamId] = { isExempt: false, isJunior: isJun, isAJunior: isAJun, roster: [] };
+                teamSettings[teamId] = { isExempt: false, isJunior: Boolean(isJun), isAJunior: isAJun, roster: [] };
+            } else {
+                teamSettings[teamId].isExempt = Boolean(teamSettings[teamId].isExempt);
+                teamSettings[teamId].isJunior = Boolean(teamSettings[teamId].isJunior);
+                teamSettings[teamId].isAJunior = Boolean(teamSettings[teamId].isAJunior);
             }
+            if (!playerIds[teamId]) playerIds[teamId] = {};
             if (!homeGames[teamId]) {
                 homeGames[teamId] = {
                     dateKey: '',
@@ -2784,7 +2869,8 @@
             let autoSelected = 0;
             const noHomeRound = [];
             results.forEach(({ t, players, games, dayInfo }) => {
-                const roster = (Array.isArray(players) ? players : [])
+                const pList = Array.isArray(players) ? players : [];
+                const roster = pList
                     .map(p => (p.FullName || `${p.FirstName || ''} ${p.LastName || ''}`).trim())
                     .filter(n => n.length > 0);
                 const events = gamesToEvents(games, dayInfo || {}, minutesBefore, minutesAfter);
@@ -2799,8 +2885,16 @@
                     teams.push(team);
                 }
                 initTeamSettings(team.id, team.name);
-                teamSettings[team.id].isJunior = t.isJunior;
+                teamSettings[team.id].isJunior = Boolean(t.isJunior);
                 teamSettings[team.id].roster = roster;
+                playerIds[team.id] = {};
+                pList.forEach(p => {
+                    const fullName = (p.FullName || `${p.FirstName || ''} ${p.LastName || ''}`).trim();
+                    const uid = p.PersonID || p.PlayerID || p.MemberID;
+                    if (fullName && uid) {
+                        playerIds[team.id][fullName] = uid;
+                    }
+                });
                 if (autoSelectHomeRound(team)) autoSelected++;
                 if (!events.some(e => e.isHome)) noHomeRound.push(team.name);
             });
@@ -2828,13 +2922,50 @@
             }
         }
 
+        // Eindeutige Personen-Identifikation (nutzt Verbands-PersonID falls vorhanden, sonst normalisierten Namen)
+        function getUniquePersonKey(teamId, playerName) {
+            if (teamId && playerIds[teamId] && playerIds[teamId][playerName]) {
+                return 'id_' + playerIds[teamId][playerName];
+            }
+            return 'name_' + (playerName || '').toLowerCase().trim().replace(/\s+/g, ' ');
+        }
+
+        // Prüft, ob eine Person an diesem Tag in IRGENDEINEM Team des Vereins spielt (Doppellizenzen / Aushilfen)
+        function isPersonBlockedByOwnGame(teamId, playerName, dateObj, shiftStart = null, shiftEnd = null) {
+            const targetKey = getUniquePersonKey(teamId, playerName);
+            const targetDateStr = formatDateKey(dateObj);
+
+            for (const t of teams) {
+                const roster = (teamSettings[t.id] && teamSettings[t.id].roster) || [];
+                const isInTeam = roster.some(rName => getUniquePersonKey(t.id, rName) === targetKey);
+                if (!isInTeam) continue;
+
+                for (const ev of (t.events || [])) {
+                    if (!ev.start) continue;
+                    if (formatDateKey(ev.start) === targetDateStr) {
+                        if (!shiftStart || !shiftEnd) return true;
+                        if (ev.start < shiftEnd && ev.end > shiftStart) return true;
+                    }
+                }
+            }
+            return false;
+        }
+
         // GENERATE PLAN
         function generatePlan() {
             planContainer.innerHTML = '';
+
+            // Datentypen in teamSettings bereinigen (z.B. falls isAJunior als ["a"] serialisiert war)
+            Object.keys(teamSettings).forEach(tId => {
+                teamSettings[tId].isExempt = Boolean(teamSettings[tId].isExempt);
+                teamSettings[tId].isJunior = Boolean(teamSettings[tId].isJunior);
+                teamSettings[tId].isAJunior = Boolean(teamSettings[tId].isAJunior);
+            });
             
             const activeHomeDays = Object.keys(homeGames)
                 .filter(id => homeGames[id].dateKey)
-                .map(id => ({ team: teams.find(t => t.id === id), dateKey: homeGames[id].dateKey, hg: homeGames[id] }));
+                .map(id => ({ team: teams.find(t => t.id === id), dateKey: homeGames[id].dateKey, hg: homeGames[id] }))
+                .filter(item => item.team);
 
             if(activeHomeDays.length === 0) {
                 planContainer.innerHTML = `<div class="text-center py-10 text-gray-500"><i class="fa-solid fa-triangle-exclamation text-3xl mb-3 text-orange-400"></i><p>Es wurden keine Heimspieltage ausgewählt.</p></div>`;
@@ -2846,7 +2977,7 @@
             const maxIterations = 250;
 
             for (let iteration = 0; iteration < maxIterations; iteration++) {
-                const usedPlayers = new Set();
+                const usedPlayersByDate = {};
                 const currentAssignments = [];
                 let totalVacancies = 0;
 
@@ -2855,6 +2986,10 @@
 
                 daysToProcess.forEach(home => {
                     const dateObj = new Date(home.dateKey + "T12:00:00");
+                    if (!usedPlayersByDate[home.dateKey]) {
+                        usedPlayersByDate[home.dateKey] = new Set();
+                    }
+                    const usedPlayersToday = usedPlayersByDate[home.dateKey];
                     
                     const getH_M = (timeStr) => (timeStr || '00:00').split(':').map(Number);
                     const [mStartH, mStartM] = getH_M(home.hg.times.mornStart);
@@ -2875,9 +3010,13 @@
                     const hostAftAvail = checkAvailability(home.team, aStart, aEnd);
                     
                     hostSet.roster.forEach(playerName => {
-                        const pObj = { name: playerName, teamName: home.team.name, teamId: home.team.id, isAJunior: hostSet.isAJunior };
-                        if (hostMornAvail) { hostSet.isJunior ? hostPool.morn.juniors.push(pObj) : hostPool.morn.adults.push(pObj); }
-                        if (hostAftAvail) { hostSet.isJunior ? hostPool.aft.juniors.push(pObj) : hostPool.aft.adults.push(pObj); }
+                        const pObj = { name: playerName, teamName: home.team.name, teamId: home.team.id, isAJunior: Boolean(hostSet.isAJunior) };
+                        if (hostMornAvail && !isPersonBlockedByOwnGame(home.team.id, playerName, dateObj, mStart, mEnd)) {
+                            hostSet.isJunior ? hostPool.morn.juniors.push(pObj) : hostPool.morn.adults.push(pObj);
+                        }
+                        if (hostAftAvail && !isPersonBlockedByOwnGame(home.team.id, playerName, dateObj, aStart, aEnd)) {
+                            hostSet.isJunior ? hostPool.aft.juniors.push(pObj) : hostPool.aft.adults.push(pObj);
+                        }
                     });
 
                     const clubFilter = clubNameInput.value.trim().toLowerCase();
@@ -2908,7 +3047,7 @@
                         teamList.forEach(t => {
                             const tAdults = [], tJuniors = [];
                             t.set.roster.forEach(playerName => {
-                                const pObj = { name: playerName, teamName: t.team.name, teamId: t.team.id, isAJunior: t.set.isAJunior };
+                                const pObj = { name: playerName, teamName: t.team.name, teamId: t.team.id, isAJunior: Boolean(t.set.isAJunior) };
                                 t.set.isJunior ? tJuniors.push(pObj) : tAdults.push(pObj);
                             });
                             shuffleArray(tAdults); shuffleArray(tJuniors);
@@ -2933,27 +3072,36 @@
                     shuffleArray(hostPool.morn.adults); shuffleArray(hostPool.morn.juniors);
                     shuffleArray(hostPool.aft.adults); shuffleArray(hostPool.aft.juniors);
 
-                    const assignRole = (reqCount, type, shiftPool, isStrictType = false) => {
+                    const assignRole = (reqCount, type, shiftPool, isStrictType = false, shiftStart = null, shiftEnd = null) => {
                         const result = [];
                         for(let i=0; i<reqCount; i++) {
                             let searchPool = (type === 'junior') ? shiftPool.juniors : shiftPool.adults;
                             let fallbackSourcePool = (type === 'junior') ? shiftPool.adults : shiftPool.juniors;
+
+                            const isValidCandidate = (p) => {
+                                const personKey = getUniquePersonKey(p.teamId, p.name);
+                                if (usedPlayersToday.has(personKey)) return false;
+                                if (p.teamId === home.team.id) {
+                                    return !isPersonBlockedByOwnGame(p.teamId, p.name, dateObj, shiftStart, shiftEnd);
+                                }
+                                return !isPersonBlockedByOwnGame(p.teamId, p.name, dateObj);
+                            };
                             
-                            let idx = searchPool.findIndex(p => !usedPlayers.has(p.teamId + '_' + p.name));
+                            let idx = searchPool.findIndex(isValidCandidate);
                             if(idx !== -1) {
                                 const p = searchPool.splice(idx, 1)[0];
-                                usedPlayers.add(p.teamId + '_' + p.name);
+                                usedPlayersToday.add(getUniquePersonKey(p.teamId, p.name));
                                 result.push(p);
                             } else {
                                 let fIdx = -1;
                                 if (!isStrictType) {
-                                    if (type === 'adult') fIdx = fallbackSourcePool.findIndex(p => p.isAJunior && !usedPlayers.has(p.teamId + '_' + p.name));
-                                    else fIdx = fallbackSourcePool.findIndex(p => !usedPlayers.has(p.teamId + '_' + p.name));
+                                    if (type === 'adult') fIdx = fallbackSourcePool.findIndex(p => Boolean(p.isAJunior) && isValidCandidate(p));
+                                    else fIdx = fallbackSourcePool.findIndex(isValidCandidate);
                                 }
 
                                 if(fIdx !== -1) {
                                     const p = fallbackSourcePool.splice(fIdx, 1)[0];
-                                    usedPlayers.add(p.teamId + '_' + p.name);
+                                    usedPlayersToday.add(getUniquePersonKey(p.teamId, p.name));
                                     result.push(Object.assign({}, p, { fallback: true }));
                                 } else {
                                     result.push(null); 
@@ -2979,16 +3127,16 @@
                     currentAssignments.push({
                         home: home, dateObj: dateObj, dateKey: home.dateKey, debugInfo: debugInfo,
                         morn: {
-                            kiosk: assignRole(reqs.morn.kiosk, 'adult', activeMornPoolAdults, false),
-                            schiri: assignRole(reqs.morn.schiri, 'adult', activeMornPoolAdults, false),
-                            strafbank: assignRole(reqs.morn.strafbank, 'junior', activeMornPoolJuniors, true),
-                            support: assignRole(reqs.morn.support, 'junior', activeMornPoolJuniors, true)
+                            kiosk: assignRole(reqs.morn.kiosk, 'adult', activeMornPoolAdults, false, mStart, mEnd),
+                            schiri: assignRole(reqs.morn.schiri, 'adult', activeMornPoolAdults, false, mStart, mEnd),
+                            strafbank: assignRole(reqs.morn.strafbank, 'junior', activeMornPoolJuniors, true, mStart, mEnd),
+                            support: assignRole(reqs.morn.support, 'junior', activeMornPoolJuniors, true, mStart, mEnd)
                         },
                         aft: {
-                            kiosk: assignRole(reqs.aft.kiosk, 'adult', activeAftPoolAdults, false),
-                            schiri: assignRole(reqs.aft.schiri, 'adult', activeAftPoolAdults, false),
-                            strafbank: assignRole(reqs.aft.strafbank, 'junior', activeAftPoolJuniors, true),
-                            support: assignRole(reqs.aft.support, 'junior', activeAftPoolJuniors, true)
+                            kiosk: assignRole(reqs.aft.kiosk, 'adult', activeAftPoolAdults, false, aStart, aEnd),
+                            schiri: assignRole(reqs.aft.schiri, 'adult', activeAftPoolAdults, false, aStart, aEnd),
+                            strafbank: assignRole(reqs.aft.strafbank, 'junior', activeAftPoolJuniors, true, aStart, aEnd),
+                            support: assignRole(reqs.aft.support, 'junior', activeAftPoolJuniors, true, aStart, aEnd)
                         }
                     });
                 });
@@ -3302,22 +3450,45 @@
         // ==========================================
         // UI & RENDERING
         // ==========================================
-        function getAvailableHelpers(planIndex, shiftKey, isStrictJunior) {
+        function getSeasonAssignmentCounts() {
+            const counts = new Map();
+            (currentPlan || []).forEach(p => {
+                ['morn', 'aft'].forEach(s => {
+                    ['kiosk', 'schiri', 'strafbank', 'support'].forEach(r => {
+                        (p[s][r] || []).forEach(worker => {
+                            if (worker) {
+                                const key = getUniquePersonKey(worker.teamId, worker.name);
+                                counts.set(key, (counts.get(key) || 0) + 1);
+                            }
+                        });
+                    });
+                });
+            });
+            return counts;
+        }
+
+        function getAvailableHelpers(planIndex, shiftKey, isStrictJunior, seasonCounts = null) {
             const plan = currentPlan[planIndex];
             const dateObj = plan.dateObj;
+            const targetDateKey = plan.dateKey;
+            const counts = seasonCounts || getSeasonAssignmentCounts();
             
-            const currentlyAssigned = new Set();
+            // Nur Personen ausschliessen, die AN DIESEM TAG (targetDateKey) bereits eingeteilt sind
+            const currentlyAssignedToday = new Set();
             currentPlan.forEach(p => {
+                if (p.dateKey !== targetDateKey) return;
                 ['morn', 'aft'].forEach(s => {
                     ['kiosk', 'schiri', 'strafbank', 'support'].forEach(r => {
                         p[s][r].forEach(worker => {
-                            if (worker) currentlyAssigned.add(`${worker.teamId}_${worker.name}`);
+                            if (worker) currentlyAssignedToday.add(getUniquePersonKey(worker.teamId, worker.name));
                         });
                     });
                 });
             });
 
             const available = [];
+            const seenPersonKeys = new Set();
+
             teams.forEach(t => {
                 if (teamSettings[t.id].isExempt) return;
                 const clubFilter = clubNameInput.value.trim().toLowerCase();
@@ -3326,23 +3497,40 @@
                 
                 const shiftStart = new Date(dateObj);
                 const [sH, sM] = plan.home.hg.times[`${shiftKey}Start`].split(':');
-                shiftStart.setHours(sH, sM);
+                shiftStart.setHours(Number(sH), Number(sM), 0, 0);
                 const shiftEnd = new Date(dateObj);
                 const [eH, eM] = plan.home.hg.times[`${shiftKey}End`].split(':');
-                shiftEnd.setHours(eH, eM);
+                shiftEnd.setHours(Number(eH), Number(eM), 0, 0);
                 
                 if (!checkAvailability(t, shiftStart, shiftEnd)) return;
                 
                 const set = teamSettings[t.id];
                 set.roster.forEach(playerName => {
-                    const pId = `${t.id}_${playerName}`;
-                    if (!currentlyAssigned.has(pId)) {
-                        if (isStrictJunior && !set.isJunior) return; 
-                        if (!isStrictJunior && set.isJunior && !set.isAJunior) return; 
-                        available.push({ teamId: t.id, name: playerName, teamName: t.name });
+                    const pKey = getUniquePersonKey(t.id, playerName);
+                    if (seenPersonKeys.has(pKey)) return;
+                    if (currentlyAssignedToday.has(pKey)) return;
+
+                    if (t.id === plan.home.team.id) {
+                        if (isPersonBlockedByOwnGame(t.id, playerName, dateObj, shiftStart, shiftEnd)) return;
+                    } else {
+                        if (isPersonBlockedByOwnGame(t.id, playerName, dateObj)) return;
                     }
+
+                    if (isStrictJunior && !set.isJunior) return; 
+                    if (!isStrictJunior && set.isJunior && !set.isAJunior) return; 
+
+                    seenPersonKeys.add(pKey);
+                    available.push({
+                        teamId: t.id,
+                        name: playerName,
+                        teamName: t.name,
+                        assignedCount: counts.get(pKey) || 0
+                    });
                 });
             });
+
+            // Nach bisherigen Einsätzen aufsteigend sortieren (wenigste Einsätze zuerst)
+            available.sort((a, b) => (a.assignedCount - b.assignedCount) || a.name.localeCompare(b.name, 'de'));
             return available;
         }
 
@@ -3363,6 +3551,7 @@
 
         function renderAssignments(assignments) {
             planContainer.innerHTML = '';
+            const seasonCounts = getSeasonAssignmentCounts();
             assignments.forEach((plan, index) => {
                 const card = document.createElement('div');
                 card.className = 'bg-white border-2 border-gray-100 rounded-2xl overflow-hidden shadow-sm mb-6';
@@ -3372,15 +3561,23 @@
                     let html = `<div class="mb-3"><h6 class="text-sm font-semibold text-gray-700 mb-1 border-b pb-1">${roleName}</h6><ul class="space-y-1">`;
                     
                     const isStrictJunior = (roleKey === 'strafbank' || roleKey === 'support');
-                    const availableHelpers = getAvailableHelpers(planIndex, shiftKey, isStrictJunior);
+                    const availableHelpers = getAvailableHelpers(planIndex, shiftKey, isStrictJunior, seasonCounts);
                     
                     let optionsHtml = `<option value="">-- Vakant --</option>`;
                     availableHelpers.forEach(h => {
-                        optionsHtml += `<option value="${h.teamId}|${h.name}">${h.name} (${h.teamName})</option>`;
+                        const countText = h.assignedCount === 1 ? '1 Einsatz' : `${h.assignedCount} Einsätze`;
+                        optionsHtml += `<option value="${h.teamId}|${h.name}">${h.name} (${h.teamName}) – ${countText}</option>`;
                     });
 
                     assignedArray.forEach((p, slotIndex) => {
-                        let currentOption = p ? `<option value="${p.teamId}|${p.name}" selected>${p.name} (${p.teamName})</option>` : `<option value="" selected>-- Vakant --</option>`;
+                        let currentOption = '';
+                        if (p) {
+                            const curCnt = seasonCounts.get(getUniquePersonKey(p.teamId, p.name)) || 0;
+                            const curCntText = curCnt === 1 ? '1 Einsatz' : `${curCnt} Einsätze`;
+                            currentOption = `<option value="${p.teamId}|${p.name}" selected>${p.name} (${p.teamName}) – ${curCntText}</option>`;
+                        } else {
+                            currentOption = `<option value="" selected>-- Vakant --</option>`;
+                        }
                         let badge = p && p.fallback ? ' <span class="text-[10px] bg-yellow-100 text-yellow-800 px-1 rounded ml-2">A-Junior</span>' : '';
                         
                         html += `<li class="text-sm flex items-center justify-between bg-white border border-gray-200 px-2 py-1.5 rounded mb-1 shadow-sm">
@@ -3500,7 +3697,7 @@
         function saveProject() {
             logChange('Datei & Cloud', 'Backup gespeichert', 'Lokale Datei helferplan.json heruntergeladen');
             flushSessionLogNow(false);
-            const data = { teams, teamSettings, homeGames, currentPlan, clubName: clubNameInput.value, roundLogs, financeSettings, adminSettings, changeLogs, feedbackEntries };
+            const data = { teams, teamSettings, playerIds, homeGames, currentPlan, clubName: clubNameInput.value, roundLogs, financeSettings, adminSettings, changeLogs, feedbackEntries };
             const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -3525,6 +3722,7 @@
                         teams = data.teams;
                     }
                     if(data.teamSettings) teamSettings = data.teamSettings;
+                    if(data.playerIds) playerIds = data.playerIds;
                     if(data.homeGames) homeGames = data.homeGames;
                     if(data.clubName) clubNameInput.value = data.clubName;
                     
@@ -5119,6 +5317,7 @@
             return {
                 teams,
                 teamSettings,
+                playerIds,
                 homeGames,
                 currentPlan,
                 clubName: clubNameInput.value,
@@ -5147,6 +5346,7 @@
                     teams = data.teams;
                 }
                 if (data.teamSettings) teamSettings = data.teamSettings;
+                if (data.playerIds) playerIds = data.playerIds;
                 if (data.homeGames) homeGames = data.homeGames;
                 if (typeof data.clubName === 'string') clubNameInput.value = data.clubName;
 
@@ -7278,7 +7478,63 @@
             return `${shortDate} · ${cleanTitle || r.title}`;
         }
 
+        function renderTvContactsCards() {
+            const container = document.getElementById('tv-contacts-cards');
+            if (!container) return;
+            const contacts = Array.isArray(adminSettings.importantContacts) ? adminSettings.importantContacts : DEFAULT_IMPORTANT_CONTACTS;
+            if (contacts.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-xs text-gray-400 italic">Keine Kontaktdaten hinterlegt.</div>`;
+                return;
+            }
+            container.innerHTML = contacts.map(c => {
+                const telHref = 'tel:' + String(c.phone || '').replace(/[^+0-9]/g, '');
+                return `
+                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-bold text-[#00743b] truncate">${escapeHtml(c.role)}</div>
+                            <div class="text-xs font-extrabold text-gray-900 truncate">${escapeHtml(c.name)}</div>
+                        </div>
+                        <a href="${escapeHtml(telHref)}" class="shrink-0 inline-flex items-center gap-1 bg-white hover:bg-[#e6f4ed] text-gray-900 hover:text-[#00743b] border border-gray-300 font-mono font-bold text-xs px-2.5 py-1.5 rounded-lg shadow-2xs transition-colors" title="Anrufen">
+                            <i class="fa-solid fa-phone text-[#00743b] text-[11px]"></i> ${escapeHtml(c.phone)}
+                        </a>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openContactsModal() {
+            const modal = document.getElementById('contacts-modal');
+            const listEl = document.getElementById('contacts-modal-list');
+            if (!modal || !listEl) return;
+            const contacts = Array.isArray(adminSettings.importantContacts) ? adminSettings.importantContacts : DEFAULT_IMPORTANT_CONTACTS;
+            if (contacts.length === 0) {
+                listEl.innerHTML = `<p class="text-sm text-gray-500 italic text-center py-4">Keine Kontaktdaten hinterlegt.</p>`;
+            } else {
+                listEl.innerHTML = contacts.map(c => {
+                    const telHref = 'tel:' + String(c.phone || '').replace(/[^+0-9]/g, '');
+                    return `
+                        <div class="bg-gray-50 border border-gray-200 rounded-xl p-3.5 flex items-center justify-between gap-3">
+                            <div>
+                                <div class="text-xs font-bold text-[#00743b] uppercase tracking-wider">${escapeHtml(c.role)}</div>
+                                <div class="text-base font-extrabold text-gray-900 mt-0.5">${escapeHtml(c.name)}</div>
+                            </div>
+                            <a href="${escapeHtml(telHref)}" class="inline-flex items-center gap-2 bg-[#00743b] hover:bg-[#00592d] text-white font-mono font-bold text-sm px-3.5 py-2 rounded-xl shadow-xs transition-colors">
+                                <i class="fa-solid fa-phone"></i> ${escapeHtml(c.phone)}
+                            </a>
+                        </div>
+                    `;
+                }).join('');
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeContactsModal() {
+            const modal = document.getElementById('contacts-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
         function renderTvDetailOverview() {
+            renderTvContactsCards();
             const tvSel = document.getElementById('tv-round-select');
             const subEl = document.getElementById('tv-round-subtitle');
             const contentEl = document.getElementById('tv-detail-content');
@@ -7697,6 +7953,16 @@
             }).join('');
         }
 
+        function buildQuickKickoffsFromSchedule(firstKickoff, intervalMin, count = 8) {
+            const start = /^\d{1,2}:\d{2}$/.test(firstKickoff || '') ? firstKickoff : '09:00';
+            const step = Math.max(5, parseInt(intervalMin) || 55);
+            const list = [];
+            for (let i = 0; i < count; i++) {
+                list.push(addMinutesToTimeStr(start, i * step));
+            }
+            return list.join(', ');
+        }
+
         function updateAdminSettingField(key, val) {
             const numFields = ['defaultGameIntervalMin', 'reqKiosk', 'reqSchiri', 'reqStrafbank', 'reqSupport', 'defaultLockerCount', 'defaultLockerStart', 'defaultRefFeePerGame'];
             if (numFields.includes(key)) {
@@ -7706,6 +7972,17 @@
             }
             if (key === 'defaultClubName' && clubNameInput) {
                 clubNameInput.value = val;
+            }
+            if (key === 'defaultGameIntervalMin' || key === 'defaultFirstKickoff') {
+                const updatedQuick = buildQuickKickoffsFromSchedule(
+                    adminSettings.defaultFirstKickoff,
+                    adminSettings.defaultGameIntervalMin
+                );
+                adminSettings.quickKickoffTimes = updatedQuick;
+                const quickInp = document.getElementById('settings-quick-kickoffs');
+                if (quickInp) quickInp.value = updatedQuick;
+                const activeDetRound = typeof getActiveDetailRound === 'function' ? getActiveDetailRound() : null;
+                if (activeDetRound) updateSuggestedManualKickoff(activeDetRound);
             }
             persistAdminSettingsLocal();
             renderDetailQuickKickoffsBar();
@@ -7856,6 +8133,71 @@
             setVal('settings-emergency-notes', adminSettings.defaultRoundNotes);
 
             renderAdminDefaultTasksList();
+            renderAdminContactsList();
+        }
+
+        function renderAdminContactsList() {
+            const container = document.getElementById('settings-contacts-list');
+            if (!container) return;
+            if (!Array.isArray(adminSettings.importantContacts)) {
+                adminSettings.importantContacts = getDefaultAdminSettings().importantContacts;
+            }
+            if (adminSettings.importantContacts.length === 0) {
+                container.innerHTML = `<p class="text-xs text-gray-400 italic py-2">Noch keine Kontakte hinterlegt.</p>`;
+                return;
+            }
+            container.innerHTML = adminSettings.importantContacts.map((c, idx) => `
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white border border-gray-200 rounded-xl p-2.5">
+                    <input type="text" value="${escapeHtml(c.role)}" oninput="updateAdminContact(${idx}, 'role', this.value)" class="sm:col-span-4 border-gray-300 rounded-lg p-1.5 text-xs font-bold text-[#00743b] border" placeholder="Funktion / Halle">
+                    <input type="text" value="${escapeHtml(c.name)}" oninput="updateAdminContact(${idx}, 'name', this.value)" class="sm:col-span-4 border-gray-300 rounded-lg p-1.5 text-xs font-semibold border" placeholder="Name">
+                    <input type="text" value="${escapeHtml(c.phone)}" oninput="updateAdminContact(${idx}, 'phone', this.value)" class="sm:col-span-3 border-gray-300 rounded-lg p-1.5 text-xs font-mono border" placeholder="Telefon">
+                    <button type="button" onclick="removeAdminContact(${idx})" class="sm:col-span-1 text-red-600 hover:bg-red-50 rounded-lg p-1.5 text-xs" title="Kontakt löschen">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function addAdminContact() {
+            const roleEl = document.getElementById('settings-new-contact-role');
+            const nameEl = document.getElementById('settings-new-contact-name');
+            const phoneEl = document.getElementById('settings-new-contact-phone');
+            if (!roleEl || !nameEl || !phoneEl) return;
+            const role = roleEl.value.trim();
+            const name = nameEl.value.trim();
+            const phone = phoneEl.value.trim();
+            if (!role && !name) return;
+            if (!Array.isArray(adminSettings.importantContacts)) adminSettings.importantContacts = [];
+            adminSettings.importantContacts.push({
+                id: 'cnt_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                role: role || 'Kontakt',
+                name,
+                phone
+            });
+            roleEl.value = '';
+            nameEl.value = '';
+            phoneEl.value = '';
+            persistAdminSettingsLocal();
+            renderAdminContactsList();
+            renderTvContactsCards();
+            scheduleCloudAutoSave();
+        }
+
+        function updateAdminContact(idx, field, val) {
+            if (!Array.isArray(adminSettings.importantContacts) || !adminSettings.importantContacts[idx]) return;
+            adminSettings.importantContacts[idx][field] = val;
+            persistAdminSettingsLocal();
+            renderTvContactsCards();
+            scheduleCloudAutoSave();
+        }
+
+        function removeAdminContact(idx) {
+            if (!Array.isArray(adminSettings.importantContacts)) return;
+            adminSettings.importantContacts.splice(idx, 1);
+            persistAdminSettingsLocal();
+            renderAdminContactsList();
+            renderTvContactsCards();
+            scheduleCloudAutoSave();
         }
 
         function saveAdminSettingsNow(showAlert = false) {

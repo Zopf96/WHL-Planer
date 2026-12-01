@@ -2076,6 +2076,7 @@
         let feedbackEntries = []; // Array von { id, ts, roundId, roundLabel, author, role, hotdogStatus, hotdogQty, sandwichStatus, sandwichQty, drinksStatus, drinksQty, notes, photos: [] }
         let pendingFeedbackPhotos = [];
         let isFeedbackOnlyMode = false;
+        let isFeedbackLockedMode = false;
         let selectedRoundLogId = '';
         let selectedDetailRoundId = '';
         let selectedTvRoundId = '';
@@ -3986,6 +3987,9 @@
         ];
 
         function switchMainTab(tab, fromMobileNav = false) {
+            if (isFeedbackLockedMode && tab !== 'feedback') {
+                tab = 'feedback';
+            }
             const views = { helfer: 'view-helfer', detail: 'view-detail', kiosk: 'view-kiosk', finanzen: 'view-finanzen', auditlog: 'view-auditlog', feedback: 'view-feedback', settings: 'view-settings' };
             const btns = { helfer: 'tab-btn-helfer', detail: 'tab-btn-detail', kiosk: 'tab-btn-kiosk', finanzen: 'tab-btn-finanzen', auditlog: 'tab-btn-auditlog', feedback: 'tab-btn-feedback', settings: 'tab-btn-settings' };
             const mbtns = { helfer: 'mnav-btn-helfer', detail: 'mnav-btn-detail', kiosk: 'mnav-btn-kiosk', finanzen: 'mnav-btn-finanzen', auditlog: 'mnav-btn-auditlog', feedback: 'mnav-btn-feedback', settings: 'mnav-btn-settings' };
@@ -5622,11 +5626,16 @@
                 const viewParam = hashParams.get('view');
                 const cloudParam = hashParams.get('cloud');
                 if (viewParam === 'feedback') {
-                    setTimeout(() => setFeedbackOnlyMode(true), 50);
+                    isFeedbackLockedMode = true;
+                    isFeedbackOnlyMode = true;
+                    setTimeout(() => setFeedbackOnlyMode(true, true), 10);
                 }
                 if (cloudParam) {
                     const decoded = JSON.parse(decodeURIComponent(escape(atob(cloudParam))));
-                    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+                    try {
+                        const nextHash = viewParam === 'feedback' ? '#view=feedback' : '';
+                        history.replaceState(null, '', location.pathname + location.search + nextHash);
+                    } catch (e) {}
                     if (decoded && decoded.config) {
                         connectCloud(decoded.config, decoded.planId || 'saison-2026-27', decoded.email || '', decoded.password || '', true, true);
                         return;
@@ -6483,26 +6492,57 @@
             downloadCSVBlob(csv, 'Helfer_Rueckmeldungen.csv');
         }
 
-        function setFeedbackOnlyMode(enabled) {
+        function setFeedbackOnlyMode(enabled, locked = false) {
+            if (isFeedbackLockedMode && !locked) {
+                enabled = true;
+                locked = true;
+            }
             isFeedbackOnlyMode = !!enabled;
+            isFeedbackLockedMode = !!locked;
+
             const labelEl = document.getElementById('feedback-mode-label');
-            const tabNav = document.getElementById('tab-btn-helfer') ? document.getElementById('tab-btn-helfer').parentElement : null;
+            const toggleBtn = document.getElementById('feedback-toggle-guest-btn');
+            const tabNav = document.getElementById('main-tab-nav') || (document.getElementById('tab-btn-helfer') ? document.getElementById('tab-btn-helfer').parentElement : null);
+            const mobileBottomNav = document.getElementById('mobile-bottom-nav');
             const headerBtns = document.querySelector('button[onclick="loadDemoData()"]') ? document.querySelector('button[onclick="loadDemoData()"]').parentElement : null;
+            const cloudStatusRow = document.getElementById('cloud-status-badge') ? document.getElementById('cloud-status-badge').parentElement : null;
+            const contactsEditBtn = document.querySelector('#tv-important-contacts-bar button[onclick*="settings"]');
+            const modalSettingsBtn = document.querySelector('#contacts-modal button[onclick*="settings"]');
 
             if (isFeedbackOnlyMode) {
                 switchMainTab('feedback');
                 if (tabNav) tabNav.classList.add('hidden');
+                if (mobileBottomNav) mobileBottomNav.classList.add('hidden');
                 if (headerBtns) headerBtns.classList.add('hidden');
+                if (cloudStatusRow && isFeedbackLockedMode) cloudStatusRow.classList.add('hidden');
+                if (toggleBtn) {
+                    if (isFeedbackLockedMode) toggleBtn.classList.add('hidden');
+                    else toggleBtn.classList.remove('hidden');
+                }
+                if (contactsEditBtn) {
+                    if (isFeedbackLockedMode) contactsEditBtn.classList.add('hidden');
+                    else contactsEditBtn.classList.remove('hidden');
+                }
+                if (modalSettingsBtn) {
+                    if (isFeedbackLockedMode) modalSettingsBtn.classList.add('hidden');
+                    else modalSettingsBtn.classList.remove('hidden');
+                }
                 if (labelEl) labelEl.textContent = 'Vollansicht (Admin) öffnen';
             } else {
                 if (tabNav) tabNav.classList.remove('hidden');
+                if (mobileBottomNav) mobileBottomNav.classList.remove('hidden');
                 if (headerBtns) headerBtns.classList.remove('hidden');
-                if (labelEl) labelEl.textContent = 'Helfer-Ansicht (kompakt)';
+                if (cloudStatusRow) cloudStatusRow.classList.remove('hidden');
+                if (toggleBtn) toggleBtn.classList.remove('hidden');
+                if (contactsEditBtn) contactsEditBtn.classList.remove('hidden');
+                if (modalSettingsBtn) modalSettingsBtn.classList.remove('hidden');
+                if (labelEl) labelEl.textContent = 'Kompakt-Ansicht';
             }
         }
 
         function toggleFeedbackOnlyMode() {
-            setFeedbackOnlyMode(!isFeedbackOnlyMode);
+            if (isFeedbackLockedMode) return;
+            setFeedbackOnlyMode(!isFeedbackOnlyMode, false);
         }
 
         async function copyFeedbackShareLink() {
@@ -8233,6 +8273,9 @@
         renderAuditLog();
         renderDetailSection();
         renderFeedbackSection();
+        if (isFeedbackLockedMode) {
+            setFeedbackOnlyMode(true, true);
+        }
     </script>
 </body>
 </html>

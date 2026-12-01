@@ -8704,12 +8704,10 @@
             if (!r) { alert('Bitte zuerst eine Heimrunde auswählen.'); return; }
             const list = ensureRoundShoppingList(r);
             if (list.length === 0) { alert('Die Einkaufsliste dieser Runde ist leer.'); return; }
-            let csv = '"Status";"Laden";"Artikel";"Menge";"Notiz"
-';
+            let csv = '"Status";"Laden";"Artikel";"Menge";"Notiz"\n';
             const sorted = [...list].sort((a, b) => (a.store || '').localeCompare(b.store || '', 'de'));
             sorted.forEach(item => {
-                csv += `"${item.done ? 'Erledigt' : 'Offen'}";"${(item.store || '').replace(/"/g, '""')}";"${(item.name || '').replace(/"/g, '""')}";"${(item.qty || '').replace(/"/g, '""')}";"${(item.note || '').replace(/"/g, '""')}"
-`;
+                csv += `"${item.done ? 'Erledigt' : 'Offen'}";"${(item.store || '').replace(/"/g, '""')}";"${(item.name || '').replace(/"/g, '""')}";"${(item.qty || '').replace(/"/g, '""')}";"${(item.note || '').replace(/"/g, '""')}"\n`;
             });
             downloadCSVBlob(csv, `Einkaufsliste_${r.dateKey}_${sanitizePdfFilename(r.title)}.csv`);
         }

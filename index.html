@@ -373,22 +373,25 @@
             <button type="button" id="tab-btn-detail" onclick="switchMainTab('detail')" class="flex-1 min-w-[170px] py-3 px-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center text-gray-700 hover:bg-[#e6f4ed]">
                 <i class="fa-solid fa-list-check mr-2 text-[#00743b]"></i> 2. Detailplanung
             </button>
+            <button type="button" id="tab-btn-shopping" onclick="switchMainTab('shopping')" class="flex-1 min-w-[165px] py-3 px-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center text-gray-700 hover:bg-[#e6f4ed]">
+                <i class="fa-solid fa-cart-shopping mr-2 text-[#00743b]"></i> 3. Einkaufsliste
+            </button>
             <button type="button" id="tab-btn-kiosk" onclick="switchMainTab('kiosk')" class="flex-1 min-w-[170px] py-3 px-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center text-gray-700 hover:bg-[#e6f4ed]">
-                <i class="fa-solid fa-hotdog mr-2 text-[#e1001a]"></i> 3. Kiosk-Logbuch
+                <i class="fa-solid fa-hotdog mr-2 text-[#e1001a]"></i> 4. Kiosk-Logbuch
             </button>
             <button type="button" id="tab-btn-finanzen" onclick="switchMainTab('finanzen')" class="flex-1 min-w-[170px] py-3 px-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center text-gray-700 hover:bg-[#e6f4ed]">
-                <i class="fa-solid fa-cash-register mr-2 text-[#00743b]"></i> 4. Kassen & Finanzen
+                <i class="fa-solid fa-cash-register mr-2 text-[#00743b]"></i> 5. Kassen & Finanzen
             </button>
             <button type="button" id="tab-btn-feedback" onclick="switchMainTab('feedback')" class="flex-1 min-w-[190px] py-3 px-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center text-gray-700 hover:bg-[#e6f4ed]">
-                <i class="fa-solid fa-clipboard-user mr-2 text-[#e1001a]"></i> 5. Tagesverantwortliche
+                <i class="fa-solid fa-clipboard-user mr-2 text-[#e1001a]"></i> 6. Tagesverantwortliche
                 <span id="feedback-count-badge" class="ml-2 text-[11px] px-2 py-0.5 rounded-full bg-[#fde8eb] text-[#e1001a] font-bold">0</span>
             </button>
             <button type="button" id="tab-btn-auditlog" onclick="switchMainTab('auditlog')" class="flex-1 min-w-[150px] py-3 px-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center text-gray-700 hover:bg-[#e6f4ed]">
-                <i class="fa-solid fa-clock-rotate-left mr-2 text-gray-600"></i> 6. Log
+                <i class="fa-solid fa-clock-rotate-left mr-2 text-gray-600"></i> 7. Log
                 <span id="auditlog-count-badge" class="ml-2 text-[11px] px-2 py-0.5 rounded-full bg-gray-200 text-gray-800 font-bold">0</span>
             </button>
             <button type="button" id="tab-btn-settings" onclick="switchMainTab('settings')" class="flex-1 min-w-[160px] py-3 px-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center text-gray-700 hover:bg-[#e6f4ed]">
-                <i class="fa-solid fa-sliders mr-2 text-[#00743b]"></i> 7. Einstellungen
+                <i class="fa-solid fa-sliders mr-2 text-[#00743b]"></i> 8. Einstellungen
             </button>
         </div>
 
@@ -771,6 +774,121 @@
                 </div>
             </div>
         </div> <!-- Ende view-detail -->
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: EINKAUFSLISTE FÜR HEIMRUNDEN                       -->
+        <!-- ========================================================= -->
+        <div id="view-shopping" class="space-y-8 hidden">
+            <div class="bg-white rounded-2xl shadow-sm p-4 sm:p-6 border-t-4 border-[#00743b]">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <span class="inline-block bg-[#e6f4ed] text-[#00743b] text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full mb-1">
+                            Kiosk-Einkaufsplanung
+                        </span>
+                        <h2 class="text-xl font-bold text-gray-900">
+                            <i class="fa-solid fa-cart-shopping text-[#00743b] mr-2"></i> Einkaufsliste pro Heimrunde
+                        </h2>
+                        <p class="text-sm text-gray-600">
+                            Plane deinen Einkauf nach Geschäft (Laden), hake eingekaufte Artikel direkt im Laden auf dem Smartphone ab oder lade deine Standardartikel aus den Einstellungen.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="syncRoundsFromPlan(true); renderShoppingSection();" class="bg-[#e6f4ed] hover:bg-[#cde9db] text-[#00592d] font-semibold py-2 px-3.5 rounded-xl text-xs sm:text-sm border border-[#00743b]/30 transition-colors inline-flex items-center">
+                            <i class="fa-solid fa-rotate mr-1.5"></i> Heimrunden synchronisieren
+                        </button>
+                        <button type="button" onclick="exportShoppingPDF()" class="bg-[#e1001a] hover:bg-[#b80015] text-white font-semibold py-2 px-3.5 rounded-xl text-xs sm:text-sm shadow-sm transition-colors inline-flex items-center">
+                            <i class="fa-solid fa-file-pdf mr-1.5"></i> Einkaufsliste PDF
+                        </button>
+                        <button type="button" onclick="exportShoppingCSV()" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-3.5 rounded-xl text-xs sm:text-sm shadow-sm transition-colors inline-flex items-center">
+                            <i class="fa-solid fa-file-csv mr-1.5"></i> CSV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Runden-Auswahlleiste -->
+                <div class="bg-[#e6f4ed]/70 border border-[#00743b]/25 rounded-xl p-4 mb-6">
+                    <div class="flex flex-col md:flex-row gap-3 items-end">
+                        <div class="flex-1 w-full">
+                            <label class="block text-xs font-bold text-[#004724] uppercase tracking-wider mb-1">Heimrunde auswählen</label>
+                            <select id="shopping-round-select" onchange="selectShoppingRound(this.value)" class="w-full border-[#00743b]/30 rounded-lg p-2.5 text-sm bg-white border font-semibold">
+                                <option value="">-- Bitte Heimrunde auswählen --</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-wrap gap-2 w-full md:w-auto">
+                            <button type="button" onclick="insertDefaultShoppingItemsToRound()" class="bg-[#00743b] hover:bg-[#00592d] text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-2xs inline-flex items-center whitespace-nowrap">
+                                <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Standardartikel einfügen
+                            </button>
+                            <button type="button" onclick="switchMainTab('settings')" class="bg-white hover:bg-gray-100 text-gray-800 border border-gray-300 font-semibold px-3.5 py-2.5 rounded-xl text-xs sm:text-sm inline-flex items-center whitespace-nowrap" title="Standardartikel & Läden in Einstellungen anpassen">
+                                <i class="fa-solid fa-sliders mr-1.5 text-[#00743b]"></i> Standardartikel verwalten
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="shopping-empty-msg" class="text-center py-8 text-gray-500 text-sm">
+                    <i class="fa-solid fa-basket-shopping text-3xl text-gray-300 mb-2"></i>
+                    <p>Noch keine Heimrunde ausgewählt. Wähle oben eine Runde aus oder übernimm die Heimspieltage aus dem Helferplaner.</p>
+                </div>
+
+                <!-- Hauptbereich für ausgewählte Runde -->
+                <div id="shopping-round-editor" class="hidden space-y-6">
+                    <!-- Fortschritt & Filter -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gray-50 border border-gray-200 rounded-xl p-3.5">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span id="shopping-progress-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#e6f4ed] text-[#00592d] border border-[#00743b]/25">
+                                0 / 0 erledigt
+                            </span>
+                            <div class="flex items-center gap-1.5 text-xs">
+                                <label for="shopping-store-filter" class="font-bold text-gray-600">Laden-Filter:</label>
+                                <select id="shopping-store-filter" onchange="renderShoppingItemsGroups()" class="border-gray-300 rounded-lg px-2.5 py-1 text-xs bg-white border font-semibold">
+                                    <option value="ALL">Alle Läden anzeigen</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="toggleAllShoppingDone(true)" class="text-xs bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 font-semibold px-2.5 py-1 rounded-lg">
+                                <i class="fa-solid fa-check-double mr-1"></i> Alle abhaken
+                            </button>
+                            <button type="button" onclick="toggleAllShoppingDone(false)" class="text-xs bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 font-semibold px-2.5 py-1 rounded-lg">
+                                Alle öffnen
+                            </button>
+                            <button type="button" onclick="clearShoppingListForRound()" class="text-xs bg-white hover:bg-red-50 text-red-600 border border-red-200 font-semibold px-2.5 py-1 rounded-lg">
+                                <i class="fa-solid fa-trash-can mr-1"></i> Liste leeren
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Neuen Artikel für diese Runde hinzufügen -->
+                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-3">
+                        <div class="text-xs font-bold text-gray-700 uppercase tracking-wider">
+                            <i class="fa-solid fa-plus-circle text-[#00743b] mr-1"></i> Zusätzlichen Artikel für diese Runde hinzufügen
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <input type="text" id="shop-add-store" list="shopping-stores-datalist" class="sm:col-span-3 border-gray-300 rounded-xl p-2 text-sm bg-white border font-semibold" placeholder="Laden (z.B. Migros, Coop, Bäcker)">
+                            <input type="text" id="shop-add-name" onkeydown="if(event.key==='Enter'){event.preventDefault(); addShoppingItemToRound();}" class="sm:col-span-4 border-gray-300 rounded-xl p-2 text-sm bg-white border" placeholder="Artikel (z.B. Wienerli, Senf, Rivella)">
+                            <input type="text" id="shop-add-qty" onkeydown="if(event.key==='Enter'){event.preventDefault(); addShoppingItemToRound();}" class="sm:col-span-2 border-gray-300 rounded-xl p-2 text-sm bg-white border text-center font-semibold" placeholder="Menge (z.B. 60 Stk.)">
+                            <input type="text" id="shop-add-note" onkeydown="if(event.key==='Enter'){event.preventDefault(); addShoppingItemToRound();}" class="sm:col-span-2 border-gray-300 rounded-xl p-2 text-sm bg-white border" placeholder="Notiz (optional)">
+                            <button type="button" onclick="addShoppingItemToRound()" class="sm:col-span-1 bg-[#00743b] hover:bg-[#00592d] text-white font-bold py-2 px-3 rounded-xl text-sm flex items-center justify-center">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                        <datalist id="shopping-stores-datalist">
+                            <option value="Bäckerei Alt, Lengnau AG">
+                            <option value="Metzgerei Werder, Endingen">
+                            <option value="Migros">
+                            <option value="Coop">
+                            <option value="Denner">
+                            <option value="Aldi">
+                            <option value="Lidl">
+                            <option value="Getränkehandel">
+                        </datalist>
+                    </div>
+
+                    <!-- Gruppierte Einkaufsliste nach Laden -->
+                    <div id="shopping-groups-container" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+                </div>
+            </div>
+        </div> <!-- Ende view-shopping -->
 
         <!-- ========================================================= -->
         <!-- TAB 2: KIOSK-VERBRAUCH & BESTELLUNG                       -->
@@ -1855,6 +1973,34 @@
 
                     <div id="settings-contacts-list" class="space-y-2"></div>
                 </div>
+
+                <!-- 6. Standardartikel für Einkaufsliste (mit Laden) -->
+                <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3">
+                        <div>
+                            <h3 class="text-base font-extrabold text-gray-900 flex items-center">
+                                <i class="fa-solid fa-cart-shopping text-[#00743b] mr-2"></i> 6. Standardartikel für Einkaufsliste (mit Laden)
+                            </h3>
+                            <p class="text-xs text-gray-600">Definiere alle Standardartikel inkl. Geschäft/Laden und Richtmenge. Diese können im Tab „Einkaufsliste“ mit einem Klick für jede Heimrunde geladen werden.</p>
+                        </div>
+                        <label class="inline-flex items-center gap-2 text-xs font-bold text-[#004724] bg-[#e6f4ed] px-3 py-1.5 rounded-xl border border-[#00743b]/25 cursor-pointer">
+                            <input type="checkbox" id="settings-auto-shopping" onchange="updateAdminSettingField('autoInsertDefaultShopping', this.checked)" class="rounded text-[#00743b]">
+                            <span>Bei neuen Heimrunden automatisch einfügen</span>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                        <input type="text" id="settings-new-shop-store" list="shopping-stores-datalist" class="sm:col-span-3 border-gray-300 rounded-xl p-2 text-xs bg-white border font-semibold" placeholder="Laden (z.B. Migros, Bäckerei)">
+                        <input type="text" id="settings-new-shop-name" onkeydown="if(event.key==='Enter'){event.preventDefault(); addAdminDefaultShoppingItem();}" class="sm:col-span-4 border-gray-300 rounded-xl p-2 text-xs bg-white border" placeholder="Artikelbezeichnung">
+                        <input type="text" id="settings-new-shop-qty" onkeydown="if(event.key==='Enter'){event.preventDefault(); addAdminDefaultShoppingItem();}" class="sm:col-span-2 border-gray-300 rounded-xl p-2 text-xs bg-white border text-center font-semibold" placeholder="Menge (z.B. 5 kg)">
+                        <input type="text" id="settings-new-shop-note" onkeydown="if(event.key==='Enter'){event.preventDefault(); addAdminDefaultShoppingItem();}" class="sm:col-span-2 border-gray-300 rounded-xl p-2 text-xs bg-white border" placeholder="Hinweis (optional)">
+                        <button type="button" onclick="addAdminDefaultShoppingItem()" class="sm:col-span-1 bg-[#00743b] hover:bg-[#00592d] text-white font-bold px-3 py-2 rounded-xl text-xs whitespace-nowrap flex items-center justify-center">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+
+                    <div id="settings-default-shopping-list" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+                </div>
             </div>
         </div> <!-- Ende view-settings -->
 
@@ -1898,7 +2044,7 @@
 
     <!-- Mobile Bottom Quick-Navigation (< 768px) -->
     <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t-2 border-[#00743b]/30 shadow-lg mobile-bottom-nav">
-        <div class="grid grid-cols-7 text-[10px] font-bold">
+        <div class="grid grid-cols-8 text-[10px] font-bold">
             <button type="button" id="mnav-btn-helfer" onclick="switchMainTab('helfer', true)" class="py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-[#00743b] bg-[#e6f4ed]/60">
                 <i class="fa-solid fa-users-gear text-sm"></i>
                 <span>Helfer</span>
@@ -1906,6 +2052,10 @@
             <button type="button" id="mnav-btn-detail" onclick="switchMainTab('detail', true)" class="py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-gray-600">
                 <i class="fa-solid fa-list-check text-sm"></i>
                 <span>Detail</span>
+            </button>
+            <button type="button" id="mnav-btn-shopping" onclick="switchMainTab('shopping', true)" class="py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-gray-600">
+                <i class="fa-solid fa-cart-shopping text-sm"></i>
+                <span>Einkauf</span>
             </button>
             <button type="button" id="mnav-btn-kiosk" onclick="switchMainTab('kiosk', true)" class="py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-gray-600">
                 <i class="fa-solid fa-hotdog text-sm"></i>
@@ -2080,6 +2230,7 @@
         let selectedRoundLogId = '';
         let selectedDetailRoundId = '';
         let selectedTvRoundId = '';
+        let selectedShoppingRoundId = '';
 
         const ADMIN_SETTINGS_STORAGE_KEY = 'helferplaner.adminSettings.v1';
         const DEFAULT_ADMIN_TASKS = [
@@ -2096,18 +2247,35 @@
         const DEFAULT_IMPORTANT_CONTACTS = [
             { id: 'cnt_whl', role: 'Heimrunden WHL', name: 'Christoph Senn', phone: '076 226 14 53' },
             { id: 'cnt_lengnau', role: 'Hausdienst Rietwise Lengnau', name: 'Fridolin Jeggli', phone: '079 633 39 76' },
-            { id: 'cnt_baden', role: 'Hausdienst BBBaden', name: 'André Schärer', phone: '056 203 43 18' }
+            { id: 'cnt_baden', role: 'Hausdienst BBBaden', name: 'André Schärer', phone: '056 203 43 18' },
+            { id: 'cnt_beck_alt', role: 'Brotbestellung (Bäckerei)', name: 'Bäckerei Alt, Lengnau AG', phone: '056 241 11 20' },
+            { id: 'cnt_metzg_werder', role: 'Wienerli-Bestellung (Metzgerei)', name: 'Metzgerei Werder, Endingen', phone: '056 242 13 10' }
         ];
 
         function formatDefaultContactsText(contacts) {
             return (contacts || []).map(c => `${c.role}: ${c.name} (${c.phone})`).join(' • ');
         }
 
+        const DEFAULT_ADMIN_SHOPPING_ITEMS = [
+            { id: 'def_s1', store: 'Bäckerei Alt, Lengnau AG', name: 'Sandwich-Brot (geschnitten)', qty: '5 kg', note: 'Tel. 056 241 11 20 – vorbestellen & frisch abholen' },
+            { id: 'def_s2', store: 'Bäckerei Alt, Lengnau AG', name: 'HotDog-Brötli', qty: '60 Stk.', note: 'Tel. 056 241 11 20' },
+            { id: 'def_s3', store: 'Metzgerei Werder, Endingen', name: 'Wienerli (HotDog-Würstli)', qty: '60 Stk.', note: 'Tel. 056 242 13 10 – vorbestellen' },
+            { id: 'def_s4', store: 'Migros', name: 'Salami (geschnitten)', qty: '20 Pack', note: '' },
+            { id: 'def_s5', store: 'Migros', name: 'Schinken (geschnitten)', qty: '20 Pack', note: '' },
+            { id: 'def_s6', store: 'Migros', name: 'Käse (Scheiben)', qty: '15 Pack', note: '' },
+            { id: 'def_s7', store: 'Migros', name: 'Butter / Margarine & Essiggurken', qty: '2 Stk.', note: 'Für Sandwiches' },
+            { id: 'def_s8', store: 'Migros', name: 'Ketchup, Senf & Mayonnaise', qty: 'je 2 Tuben', note: '' },
+            { id: 'def_s9', store: 'Migros', name: 'Servietten & Haushaltspapier', qty: '2 Pack', note: '' },
+            { id: 'def_s10', store: 'Getränkehandel', name: 'Mineralwasser, Rivella, Cola, Eistee & Kaffee', qty: 'nach Bedarf', note: 'Inkl. Kaffeerahm & Zucker' }
+        ];
+
         function getDefaultAdminSettings() {
             return {
                 defaultTasks: DEFAULT_ADMIN_TASKS.map(t => Object.assign({}, t)),
+                defaultShoppingItems: DEFAULT_ADMIN_SHOPPING_ITEMS.map(s => Object.assign({}, s)),
                 importantContacts: DEFAULT_IMPORTANT_CONTACTS.map(c => Object.assign({}, c)),
                 autoInsertDefaultTasks: false,
+                autoInsertDefaultShopping: true,
                 defaultFirstKickoff: '09:00',
                 defaultGameIntervalMin: 55,
                 quickKickoffTimes: '09:00, 09:55, 10:50, 11:45, 12:40, 13:35, 14:30, 15:25',
@@ -2139,8 +2307,17 @@
                     if (!Array.isArray(adminSettings.defaultTasks)) {
                         adminSettings.defaultTasks = getDefaultAdminSettings().defaultTasks;
                     }
+                    if (!Array.isArray(adminSettings.defaultShoppingItems)) {
+                        adminSettings.defaultShoppingItems = getDefaultAdminSettings().defaultShoppingItems;
+                    }
                     if (!Array.isArray(adminSettings.importantContacts)) {
                         adminSettings.importantContacts = getDefaultAdminSettings().importantContacts;
+                    } else {
+                        DEFAULT_IMPORTANT_CONTACTS.forEach(defC => {
+                            if (!adminSettings.importantContacts.some(c => c.id === defC.id || (c.name && c.name.includes(defC.name)))) {
+                                adminSettings.importantContacts.push(Object.assign({}, defC));
+                            }
+                        });
                     }
                     if (parsed.financeFloatCounts) {
                         financeSettings.floatCounts = Object.assign({}, DEFAULT_FLOAT_COUNTS, parsed.financeFloatCounts);
@@ -3772,6 +3949,7 @@
                     renderKioskAndFinance();
                     renderAuditLog();
                     renderDetailSection();
+                    renderShoppingSection();
                     renderFeedbackSection();
                     event.target.value = '';
                 } catch(err) { alert('Fehler beim Laden der Datei: ' + err); }
@@ -3990,9 +4168,9 @@
             if (isFeedbackLockedMode && tab !== 'feedback') {
                 tab = 'feedback';
             }
-            const views = { helfer: 'view-helfer', detail: 'view-detail', kiosk: 'view-kiosk', finanzen: 'view-finanzen', auditlog: 'view-auditlog', feedback: 'view-feedback', settings: 'view-settings' };
-            const btns = { helfer: 'tab-btn-helfer', detail: 'tab-btn-detail', kiosk: 'tab-btn-kiosk', finanzen: 'tab-btn-finanzen', auditlog: 'tab-btn-auditlog', feedback: 'tab-btn-feedback', settings: 'tab-btn-settings' };
-            const mbtns = { helfer: 'mnav-btn-helfer', detail: 'mnav-btn-detail', kiosk: 'mnav-btn-kiosk', finanzen: 'mnav-btn-finanzen', auditlog: 'mnav-btn-auditlog', feedback: 'mnav-btn-feedback', settings: 'mnav-btn-settings' };
+            const views = { helfer: 'view-helfer', detail: 'view-detail', shopping: 'view-shopping', kiosk: 'view-kiosk', finanzen: 'view-finanzen', auditlog: 'view-auditlog', feedback: 'view-feedback', settings: 'view-settings' };
+            const btns = { helfer: 'tab-btn-helfer', detail: 'tab-btn-detail', shopping: 'tab-btn-shopping', kiosk: 'tab-btn-kiosk', finanzen: 'tab-btn-finanzen', auditlog: 'tab-btn-auditlog', feedback: 'tab-btn-feedback', settings: 'tab-btn-settings' };
+            const mbtns = { helfer: 'mnav-btn-helfer', detail: 'mnav-btn-detail', shopping: 'mnav-btn-shopping', kiosk: 'mnav-btn-kiosk', finanzen: 'mnav-btn-finanzen', auditlog: 'mnav-btn-auditlog', feedback: 'mnav-btn-feedback', settings: 'mnav-btn-settings' };
             Object.keys(views).forEach(k => {
                 const vEl = document.getElementById(views[k]);
                 const bEl = document.getElementById(btns[k]);
@@ -4025,6 +4203,10 @@
                 syncRoundsFromPlan(false);
                 renderDetailSection();
             }
+            if (tab === 'shopping') {
+                syncRoundsFromPlan(false);
+                renderShoppingSection();
+            }
             if (tab === 'feedback') {
                 syncRoundsFromPlan(false);
                 renderFeedbackSection();
@@ -4040,6 +4222,16 @@
                     id: 'tsk_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
                     phase: d.phase || 'Vor Spielbeginn',
                     text: d.text,
+                    done: false
+                }))
+                : [];
+            const initialShopping = (adminSettings.autoInsertDefaultShopping !== false)
+                ? (adminSettings.defaultShoppingItems || []).map((s, idx) => ({
+                    id: 'shp_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
+                    store: s.store || 'Allgemein',
+                    name: s.name,
+                    qty: s.qty || '',
+                    note: s.note || '',
                     done: false
                 }))
                 : [];
@@ -4083,7 +4275,8 @@
                         hasRefFemaleLocker: false
                     },
                     lockers: []
-                }
+                },
+                shoppingList: initialShopping
             };
         }
 
@@ -5402,6 +5595,7 @@
                 renderKioskAndFinance();
                 renderAuditLog();
                 renderDetailSection();
+                renderShoppingSection();
                 renderFeedbackSection();
             } finally {
                 cloudState.isApplyingRemote = false;
@@ -8172,8 +8366,404 @@
             setVal('settings-locker-start', adminSettings.defaultLockerStart);
             setVal('settings-emergency-notes', adminSettings.defaultRoundNotes);
 
+            const autoShopCb = document.getElementById('settings-auto-shopping');
+            if (autoShopCb) autoShopCb.checked = adminSettings.autoInsertDefaultShopping !== false;
+
             renderAdminDefaultTasksList();
             renderAdminContactsList();
+            renderAdminDefaultShoppingList();
+        }
+
+        // ==========================================
+        // ADMIN STANDARDARTIKEL (EINKAUFSLISTE)
+        // ==========================================
+        function renderAdminDefaultShoppingList() {
+            const container = document.getElementById('settings-default-shopping-list');
+            if (!container) return;
+            if (!Array.isArray(adminSettings.defaultShoppingItems)) {
+                adminSettings.defaultShoppingItems = getDefaultAdminSettings().defaultShoppingItems;
+            }
+            if (adminSettings.defaultShoppingItems.length === 0) {
+                container.innerHTML = `<p class="text-xs text-gray-400 italic py-2">Noch keine Standardartikel definiert.</p>`;
+                return;
+            }
+            container.innerHTML = adminSettings.defaultShoppingItems.map((item, idx) => `
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white border border-gray-200 rounded-xl p-2.5">
+                    <input type="text" list="shopping-stores-datalist" value="${escapeHtml(item.store || '')}" oninput="updateAdminDefaultShoppingItem(${idx}, 'store', this.value)" class="sm:col-span-3 border-gray-300 rounded-lg p-1.5 text-xs font-bold text-[#00743b] border" placeholder="Laden">
+                    <input type="text" value="${escapeHtml(item.name || '')}" oninput="updateAdminDefaultShoppingItem(${idx}, 'name', this.value)" class="sm:col-span-4 border-gray-300 rounded-lg p-1.5 text-xs font-semibold border" placeholder="Artikel">
+                    <input type="text" value="${escapeHtml(item.qty || '')}" oninput="updateAdminDefaultShoppingItem(${idx}, 'qty', this.value)" class="sm:col-span-2 border-gray-300 rounded-lg p-1.5 text-xs text-center font-semibold border" placeholder="Menge">
+                    <input type="text" value="${escapeHtml(item.note || '')}" oninput="updateAdminDefaultShoppingItem(${idx}, 'note', this.value)" class="sm:col-span-2 border-gray-300 rounded-lg p-1.5 text-xs text-gray-600 border" placeholder="Notiz">
+                    <button type="button" onclick="removeAdminDefaultShoppingItem(${idx})" class="sm:col-span-1 text-red-600 hover:bg-red-50 rounded-lg p-1.5 text-xs" title="Standardartikel löschen">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function addAdminDefaultShoppingItem() {
+            const storeEl = document.getElementById('settings-new-shop-store');
+            const nameEl = document.getElementById('settings-new-shop-name');
+            const qtyEl = document.getElementById('settings-new-shop-qty');
+            const noteEl = document.getElementById('settings-new-shop-note');
+            if (!nameEl) return;
+            const name = nameEl.value.trim();
+            if (!name) return;
+            const store = (storeEl ? storeEl.value.trim() : '') || 'Allgemein';
+            const qty = qtyEl ? qtyEl.value.trim() : '';
+            const note = noteEl ? noteEl.value.trim() : '';
+
+            if (!Array.isArray(adminSettings.defaultShoppingItems)) adminSettings.defaultShoppingItems = [];
+            adminSettings.defaultShoppingItems.push({
+                id: 'def_s_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                store,
+                name,
+                qty,
+                note
+            });
+            nameEl.value = '';
+            if (qtyEl) qtyEl.value = '';
+            if (noteEl) noteEl.value = '';
+            persistAdminSettingsLocal();
+            renderAdminDefaultShoppingList();
+            scheduleCloudAutoSave();
+        }
+
+        function updateAdminDefaultShoppingItem(idx, field, val) {
+            if (!Array.isArray(adminSettings.defaultShoppingItems) || !adminSettings.defaultShoppingItems[idx]) return;
+            adminSettings.defaultShoppingItems[idx][field] = val;
+            persistAdminSettingsLocal();
+            scheduleCloudAutoSave();
+        }
+
+        function removeAdminDefaultShoppingItem(idx) {
+            if (!Array.isArray(adminSettings.defaultShoppingItems)) return;
+            adminSettings.defaultShoppingItems.splice(idx, 1);
+            persistAdminSettingsLocal();
+            renderAdminDefaultShoppingList();
+            scheduleCloudAutoSave();
+        }
+
+        // ==========================================
+        // TAB EINKAUFSLISTE PRO RUNDE
+        // ==========================================
+        function ensureRoundShoppingList(roundObj) {
+            if (!roundObj) return [];
+            if (!Array.isArray(roundObj.shoppingList)) {
+                roundObj.shoppingList = (adminSettings.autoInsertDefaultShopping !== false)
+                    ? (adminSettings.defaultShoppingItems || []).map((s, idx) => ({
+                        id: 'shp_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
+                        store: s.store || 'Allgemein',
+                        name: s.name,
+                        qty: s.qty || '',
+                        note: s.note || '',
+                        done: false
+                    }))
+                    : [];
+            }
+            return roundObj.shoppingList;
+        }
+
+        function getActiveShoppingRound() {
+            const r = roundLogs.find(x => x.id === selectedShoppingRoundId) || null;
+            if (r) ensureRoundShoppingList(r);
+            return r;
+        }
+
+        function selectShoppingRound(roundId) {
+            selectedShoppingRoundId = roundId;
+            if (roundId) {
+                selectedRoundLogId = roundId;
+                selectedDetailRoundId = roundId;
+            }
+            renderShoppingSection();
+        }
+
+        function renderShoppingSection() {
+            const sel = document.getElementById('shopping-round-select');
+            const emptyMsg = document.getElementById('shopping-empty-msg');
+            const editor = document.getElementById('shopping-round-editor');
+            if (!sel || !emptyMsg || !editor) return;
+
+            const sorted = [...roundLogs].sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+            if (selectedShoppingRoundId && !sorted.some(r => r.id === selectedShoppingRoundId)) {
+                selectedShoppingRoundId = sorted.length > 0 ? sorted[0].id : '';
+            }
+            if (!selectedShoppingRoundId && sorted.length > 0) {
+                selectedShoppingRoundId = selectedRoundLogId || sorted[0].id;
+            }
+
+            sel.innerHTML = `<option value="">-- Bitte Heimrunde auswählen --</option>` + sorted.map(r => {
+                const dDisplay = formatDateDisplay(new Date(r.dateKey + 'T12:00:00'));
+                return `<option value="${r.id}" ${r.id === selectedShoppingRoundId ? 'selected' : ''}>${escapeHtml(dDisplay)} – ${escapeHtml(r.title)}</option>`;
+            }).join('');
+
+            const r = getActiveShoppingRound();
+            if (!r) {
+                emptyMsg.classList.remove('hidden');
+                editor.classList.add('hidden');
+                return;
+            }
+            emptyMsg.classList.add('hidden');
+            editor.classList.remove('hidden');
+            renderShoppingItemsGroups();
+        }
+
+        function renderShoppingItemsGroups() {
+            const r = getActiveShoppingRound();
+            const container = document.getElementById('shopping-groups-container');
+            const badge = document.getElementById('shopping-progress-badge');
+            const filterSel = document.getElementById('shopping-store-filter');
+            if (!r || !container) return;
+
+            const list = ensureRoundShoppingList(r);
+            const total = list.length;
+            const doneCount = list.filter(x => x.done).length;
+            if (badge) {
+                badge.textContent = `${doneCount} / ${total} eingekauft`;
+                badge.className = total > 0 && doneCount === total
+                    ? 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-600 text-white'
+                    : 'text-xs font-extrabold px-3 py-1 rounded-full bg-[#e6f4ed] text-[#00592d] border border-[#00743b]/25';
+            }
+
+            // Update store filter options while preserving current selection
+            const stores = [...new Set(list.map(x => (x.store || 'Allgemein').trim() || 'Allgemein'))].sort((a, b) => a.localeCompare(b, 'de'));
+            const prevFilter = filterSel ? filterSel.value : 'ALL';
+            if (filterSel) {
+                filterSel.innerHTML = `<option value="ALL">Alle Läden (${stores.length})</option>` + stores.map(st =>
+                    `<option value="${escapeHtml(st)}" ${st === prevFilter ? 'selected' : ''}>${escapeHtml(st)}</option>`
+                ).join('');
+            }
+            const activeStoreFilter = (filterSel && (filterSel.value === 'ALL' || stores.includes(filterSel.value))) ? filterSel.value : 'ALL';
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center py-8 bg-gray-50 border border-dashed border-gray-300 rounded-2xl text-xs text-gray-500 italic">Noch keine Artikel auf der Einkaufsliste für diese Runde. Klicke oben auf <b>„Standardartikel einfügen“</b> oder füge eigene Artikel hinzu.</div>`;
+                return;
+            }
+
+            const grouped = new Map();
+            list.forEach((item, originalIdx) => {
+                const st = (item.store || 'Allgemein').trim() || 'Allgemein';
+                if (activeStoreFilter !== 'ALL' && st !== activeStoreFilter) return;
+                if (!grouped.has(st)) grouped.set(st, []);
+                grouped.get(st).push({ item, idx: originalIdx });
+            });
+
+            const sortedStores = Array.from(grouped.keys()).sort((a, b) => a.localeCompare(b, 'de'));
+            container.innerHTML = sortedStores.map(storeName => {
+                const entries = grouped.get(storeName);
+                // Open items first, checked items below
+                entries.sort((a, b) => Number(!!a.item.done) - Number(!!b.item.done));
+                const storeDone = entries.filter(e => e.item.done).length;
+                const allStoreDone = storeDone === entries.length;
+
+                const rowsHtml = entries.map(({ item, idx }) => `
+                    <div class="flex items-center gap-2.5 p-2.5 rounded-xl border transition-colors ${item.done ? 'bg-gray-100/80 border-gray-200 opacity-70' : 'bg-white border-gray-200 hover:border-[#00743b]/40'}">
+                        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleShoppingItemDone(${idx}, this.checked)" class="w-5 h-5 rounded text-[#00743b] cursor-pointer shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-sm font-bold ${item.done ? 'line-through text-gray-500' : 'text-gray-900'}">${escapeHtml(item.name)}</span>
+                                ${item.qty ? `<span class="text-xs font-extrabold px-2 py-0.5 rounded-md ${item.done ? 'bg-gray-200 text-gray-600' : 'bg-amber-100 text-amber-900'}">${escapeHtml(item.qty)}</span>` : ''}
+                            </div>
+                            ${item.note ? `<div class="text-[11px] text-gray-500 mt-0.5">${escapeHtml(item.note)}</div>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <input type="text" value="${escapeHtml(item.qty || '')}" onchange="updateShoppingItemField(${idx}, 'qty', this.value)" class="w-20 border-gray-200 rounded-lg px-2 py-1 text-xs text-center bg-gray-50 border font-semibold" title="Menge anpassen">
+                            <button type="button" onclick="removeShoppingItem(${idx})" class="text-gray-400 hover:text-red-600 p-1.5 text-xs" title="Artikel entfernen">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="bg-gray-50 border-2 ${allStoreDone ? 'border-emerald-300' : 'border-gray-200'} rounded-2xl p-4 space-y-3 shadow-2xs">
+                        <div class="flex items-center justify-between border-b border-gray-200 pb-2.5">
+                            <h3 class="font-extrabold text-gray-900 text-base flex items-center">
+                                <i class="fa-solid fa-store text-[#00743b] mr-2"></i> ${escapeHtml(storeName)}
+                            </h3>
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${allStoreDone ? 'bg-emerald-600 text-white' : 'bg-white border border-gray-300 text-gray-700'}">
+                                ${storeDone} / ${entries.length}
+                            </span>
+                        </div>
+                        <div class="space-y-2">${rowsHtml}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addShoppingItemToRound() {
+            const r = getActiveShoppingRound();
+            if (!r) return;
+            const storeEl = document.getElementById('shop-add-store');
+            const nameEl = document.getElementById('shop-add-name');
+            const qtyEl = document.getElementById('shop-add-qty');
+            const noteEl = document.getElementById('shop-add-note');
+            if (!nameEl) return;
+            const name = nameEl.value.trim();
+            if (!name) return;
+            const store = (storeEl ? storeEl.value.trim() : '') || 'Allgemein';
+            const qty = qtyEl ? qtyEl.value.trim() : '';
+            const note = noteEl ? noteEl.value.trim() : '';
+
+            const list = ensureRoundShoppingList(r);
+            list.push({
+                id: 'shp_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                store,
+                name,
+                qty,
+                note,
+                done: false
+            });
+            nameEl.value = '';
+            if (qtyEl) qtyEl.value = '';
+            if (noteEl) noteEl.value = '';
+            logChange('Einkaufsliste', 'Artikel hinzugefügt', `${r.title}: ${name} (${store})`);
+            renderShoppingItemsGroups();
+            scheduleCloudAutoSave();
+        }
+
+        function insertDefaultShoppingItemsToRound() {
+            const r = getActiveShoppingRound();
+            if (!r) { alert('Bitte zuerst eine Heimrunde auswählen.'); return; }
+            const defaults = Array.isArray(adminSettings.defaultShoppingItems) ? adminSettings.defaultShoppingItems : [];
+            if (defaults.length === 0) {
+                alert('In den Einstellungen sind noch keine Standardartikel definiert.');
+                return;
+            }
+            const list = ensureRoundShoppingList(r);
+            let added = 0;
+            defaults.forEach((d, idx) => {
+                const exists = list.some(x =>
+                    (x.name || '').toLowerCase() === (d.name || '').toLowerCase() &&
+                    (x.store || '').toLowerCase() === (d.store || '').toLowerCase()
+                );
+                if (!exists) {
+                    list.push({
+                        id: 'shp_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
+                        store: d.store || 'Allgemein',
+                        name: d.name,
+                        qty: d.qty || '',
+                        note: d.note || '',
+                        done: false
+                    });
+                    added++;
+                }
+            });
+            logChange('Einkaufsliste', 'Standardartikel eingefügt', `${r.title}: ${added} Standardartikel übernommen`);
+            renderShoppingItemsGroups();
+            scheduleCloudAutoSave();
+            if (added === 0) {
+                alert('Alle Standardartikel sind bereits auf der Einkaufsliste dieser Runde.');
+            }
+        }
+
+        function toggleShoppingItemDone(idx, isDone) {
+            const r = getActiveShoppingRound();
+            if (!r || !Array.isArray(r.shoppingList) || !r.shoppingList[idx]) return;
+            r.shoppingList[idx].done = !!isDone;
+            renderShoppingItemsGroups();
+            scheduleCloudAutoSave();
+        }
+
+        function updateShoppingItemField(idx, field, val) {
+            const r = getActiveShoppingRound();
+            if (!r || !Array.isArray(r.shoppingList) || !r.shoppingList[idx]) return;
+            r.shoppingList[idx][field] = val;
+            renderShoppingItemsGroups();
+            scheduleCloudAutoSave();
+        }
+
+        function removeShoppingItem(idx) {
+            const r = getActiveShoppingRound();
+            if (!r || !Array.isArray(r.shoppingList)) return;
+            r.shoppingList.splice(idx, 1);
+            renderShoppingItemsGroups();
+            scheduleCloudAutoSave();
+        }
+
+        function toggleAllShoppingDone(doneState) {
+            const r = getActiveShoppingRound();
+            if (!r) return;
+            ensureRoundShoppingList(r).forEach(item => item.done = !!doneState);
+            renderShoppingItemsGroups();
+            scheduleCloudAutoSave();
+        }
+
+        function clearShoppingListForRound() {
+            const r = getActiveShoppingRound();
+            if (!r) return;
+            if (!confirm(`Möchtest du die gesamte Einkaufsliste für „${r.title}“ wirklich leeren?`)) return;
+            r.shoppingList = [];
+            logChange('Einkaufsliste', 'Liste geleert', r.title);
+            renderShoppingItemsGroups();
+            scheduleCloudAutoSave();
+        }
+
+        function exportShoppingCSV() {
+            const r = getActiveShoppingRound();
+            if (!r) { alert('Bitte zuerst eine Heimrunde auswählen.'); return; }
+            const list = ensureRoundShoppingList(r);
+            if (list.length === 0) { alert('Die Einkaufsliste dieser Runde ist leer.'); return; }
+            let csv = '"Status";"Laden";"Artikel";"Menge";"Notiz"
+';
+            const sorted = [...list].sort((a, b) => (a.store || '').localeCompare(b.store || '', 'de'));
+            sorted.forEach(item => {
+                csv += `"${item.done ? 'Erledigt' : 'Offen'}";"${(item.store || '').replace(/"/g, '""')}";"${(item.name || '').replace(/"/g, '""')}";"${(item.qty || '').replace(/"/g, '""')}";"${(item.note || '').replace(/"/g, '""')}"
+`;
+            });
+            downloadCSVBlob(csv, `Einkaufsliste_${r.dateKey}_${sanitizePdfFilename(r.title)}.csv`);
+        }
+
+        function exportShoppingPDF() {
+            const r = getActiveShoppingRound();
+            if (!r) { alert('Bitte zuerst eine Heimrunde auswählen.'); return; }
+            const list = ensureRoundShoppingList(r);
+            if (list.length === 0) { alert('Die Einkaufsliste dieser Runde ist leer.'); return; }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const now = new Date();
+            const createdStr = now.toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit', year: 'numeric' })
+                + ' ' + now.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit', hour12: false }) + ' Uhr';
+            const dateStr = formatDateDisplay(new Date(r.dateKey + 'T12:00:00'));
+
+            let yPos = drawPdfHeader(doc, 'Kiosk-Einkaufsliste', `${r.title} (${dateStr})`, createdStr);
+            if (r.location) {
+                doc.setFontSize(10);
+                doc.setTextColor(80, 80, 80);
+                doc.text(`Ort: ${r.location}`, 14, yPos);
+                yPos += 6;
+            }
+
+            const sorted = [...list].sort((a, b) =>
+                (a.store || 'Allgemein').localeCompare(b.store || 'Allgemein', 'de') ||
+                (a.name || '').localeCompare(b.name || '', 'de')
+            );
+
+            const bodyRows = sorted.map(item => [
+                item.done ? '[ X ]' : '[    ]',
+                item.store || 'Allgemein',
+                item.name || '',
+                item.qty || '-',
+                item.note || ''
+            ]);
+
+            doc.autoTable({
+                startY: yPos,
+                head: [['Check', 'Laden', 'Artikel', 'Menge', 'Notiz']],
+                body: bodyRows,
+                theme: 'grid',
+                headStyles: { fillColor: [0, 116, 59] },
+                styles: { fontSize: 10 },
+                columnStyles: {
+                    0: { cellWidth: 16, halign: 'center' },
+                    1: { cellWidth: 34, fontStyle: 'bold' },
+                    3: { cellWidth: 28, fontStyle: 'bold' }
+                },
+                margin: { left: 14, right: 14 }
+            });
+
+            doc.save(`Einkaufsliste_${r.dateKey}_${sanitizePdfFilename(r.title)}.pdf`);
         }
 
         function renderAdminContactsList() {
@@ -8272,6 +8862,7 @@
         initCloudSync();
         renderAuditLog();
         renderDetailSection();
+        renderShoppingSection();
         renderFeedbackSection();
         if (isFeedbackLockedMode) {
             setFeedbackOnlyMode(true, true);

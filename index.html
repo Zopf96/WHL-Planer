@@ -1364,60 +1364,69 @@
         <div id="view-feedback" class="space-y-8 hidden">
 
             <!-- Online-Zugang & Modus-Umschalter -->
-            <div class="bg-white rounded-2xl shadow-sm p-6 border-t-4 border-[#e1001a]">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-                    <div>
-                        <span class="inline-block bg-[#fde8eb] text-[#e1001a] text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full mb-1">
+            <div class="bg-white rounded-2xl shadow-sm p-3.5 sm:p-6 border-t-4 border-[#e1001a]">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
+                    <div class="min-w-0">
+                        <span class="inline-block bg-[#fde8eb] text-[#e1001a] text-[10px] sm:text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full mb-1">
                             Feedback &amp; Nachbesprechung
                         </span>
-                        <h2 class="text-xl font-bold text-gray-900">
-                            <i class="fa-solid fa-comment-dots text-[#e1001a] mr-2"></i> Rückmeldung der Helfer &amp; Tagesverantwortlichen
+                        <h2 class="text-lg sm:text-xl font-bold text-gray-900 leading-snug">
+                            <i class="fa-solid fa-comment-dots text-[#e1001a] mr-1.5"></i> Tagesverantwortliche &amp; Rückmeldung
                         </h2>
-                        <p class="text-sm text-gray-600">
-                            Melde direkt nach der Heimrunde zurück, ob HotDogs, Sandwiches oder Getränke gereicht haben, und lade Fotos (z. B. Kassenbeleg, Kühlschrank-Restbestand, Aufbau) hoch.
+                        <p class="text-xs sm:text-sm text-gray-600 mt-0.5">
+                            Checkliste abhaken, Garderoben prüfen und nach der Heimrunde Mengen &amp; Fotos rückmelden.
                         </p>
                     </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="copyFeedbackShareLink()" class="bg-[#00743b] hover:bg-[#00592d] text-white font-semibold py-2.5 px-4 rounded-xl text-sm shadow-sm transition-colors inline-flex items-center">
-                            <i class="fa-solid fa-share-nodes mr-2"></i> Online-Link für Helfer kopieren
+                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 shrink-0">
+                        <button type="button" onclick="copyFeedbackShareLink()" class="col-span-2 sm:col-span-1 bg-[#00743b] hover:bg-[#00592d] text-white font-semibold py-2 px-3.5 rounded-xl text-xs sm:text-sm shadow-sm transition-colors inline-flex items-center justify-center">
+                            <i class="fa-solid fa-share-nodes mr-1.5"></i> Helfer-Link kopieren
                         </button>
-                        <button type="button" id="feedback-toggle-guest-btn" onclick="toggleFeedbackOnlyMode()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 px-4 rounded-xl text-sm border border-slate-300 transition-colors inline-flex items-center">
-                            <i class="fa-solid fa-mobile-screen-button mr-2 text-[#00743b]"></i> <span id="feedback-mode-label">Helfer-Ansicht (kompakt)</span>
+                        <button type="button" id="feedback-toggle-guest-btn" onclick="toggleFeedbackOnlyMode()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2 px-3 rounded-xl text-xs sm:text-sm border border-slate-300 transition-colors inline-flex items-center justify-center">
+                            <i class="fa-solid fa-mobile-screen-button mr-1.5 text-[#00743b]"></i> <span id="feedback-mode-label">Kompakt-Ansicht</span>
                         </button>
-                        <button type="button" id="feedback-csv-btn" onclick="exportFeedbackCSV()" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm shadow-sm transition-colors inline-flex items-center">
-                            <i class="fa-solid fa-file-csv mr-2"></i> Rückmeldungen CSV
+                        <button type="button" id="feedback-csv-btn" onclick="exportFeedbackCSV()" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-3 rounded-xl text-xs sm:text-sm shadow-sm transition-colors inline-flex items-center justify-center">
+                            <i class="fa-solid fa-file-csv mr-1.5"></i> CSV Export
                         </button>
                     </div>
                 </div>
 
-                <!-- Hinweis für Online-Zugriff -->
-                <div id="feedback-online-hint" class="bg-[#e6f4ed]/80 border border-[#00743b]/25 rounded-xl p-3.5 mb-6 text-xs text-[#004724] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <!-- Hinweis für Online-Zugriff (auf Smartphone kompakt ausblendbar / platzsparend) -->
+                <div id="feedback-online-hint" class="hidden sm:flex bg-[#e6f4ed]/80 border border-[#00743b]/25 rounded-xl p-3 mb-5 text-xs text-[#004724] items-center justify-between gap-2">
                     <div>
                         <i class="fa-solid fa-wifi mr-1.5 text-[#00743b]"></i>
-                        <b>Online-Zugriff für Helfer &amp; Tagesverantwortliche:</b> Über den Button <b>„Online-Link für Helfer kopieren“</b> erhältst du einen Direktlink (inkl. Cloud-Zugang), den du in den Vereins-Chat stellen kannst – auf dem Handy öffnet sich dann direkt diese Rückmeldeseite.
+                        <b>Online-Zugriff:</b> Mit <b>„Helfer-Link kopieren“</b> öffnet sich auf dem Handy direkt diese Rückmeldeseite inkl. Cloud-Zugang.
                     </div>
                 </div>
 
                 <!-- Detailplanung-Übersicht für Tagesverantwortliche (Aufgaben, Dokumente, Garderoben) -->
-                <div class="bg-[#e6f4ed]/50 border-2 border-[#00743b]/25 rounded-2xl p-5 mb-6 space-y-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#00743b]/20 pb-3">
-                        <div>
-                            <h3 class="font-extrabold text-[#004724] text-base flex items-center">
-                                <i class="fa-solid fa-clipboard-list text-[#00743b] mr-2"></i> Einsatz-Infos, Aufgaben &amp; Garderoben für diese Runde
+                <div class="bg-[#e6f4ed]/50 border-2 border-[#00743b]/25 rounded-2xl p-3.5 sm:p-5 mb-5 sm:mb-6 space-y-4">
+                    <div class="space-y-2.5 border-b border-[#00743b]/20 pb-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="font-extrabold text-[#004724] text-sm sm:text-base flex items-center">
+                                <i class="fa-solid fa-clipboard-list text-[#00743b] mr-2 shrink-0"></i>
+                                <span>Einsatz-Infos &amp; Aufgaben</span>
                             </h3>
-                            <p class="text-xs text-gray-600">Automatisch aus der Detailplanung übernommen – hake erledigte Aufgaben direkt ab oder lade Dokumente &amp; Garderobenblätter herunter.</p>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <select id="tv-round-select" onchange="selectTvRound(this.value)" class="border-[#00743b]/40 rounded-xl p-2 text-xs bg-white border font-bold text-gray-800">
-                                <option value="">-- Runde wählen --</option>
-                            </select>
-                            <button type="button" id="tv-locker-pdf-btn" onclick="exportLockerRoomPDF(selectedTvRoundId)" class="hidden bg-[#e1001a] hover:bg-[#b80015] text-white text-xs font-bold px-3 py-2 rounded-xl shadow-2xs inline-flex items-center">
+                            <button type="button" id="tv-locker-pdf-btn" onclick="exportLockerRoomPDF(selectedTvRoundId)" class="hidden bg-[#e1001a] hover:bg-[#b80015] text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xs inline-flex items-center shrink-0">
                                 <i class="fa-solid fa-file-pdf mr-1.5"></i> Garderoben-PDF
                             </button>
                         </div>
+
+                        <!-- Elegante, volle Breite nutzende Runden-Auswahl mit sauberem Textumbruch/Kürzung -->
+                        <div class="bg-white border border-[#00743b]/35 rounded-xl p-2 sm:p-2.5 shadow-2xs">
+                            <label for="tv-round-select" class="block text-[10px] font-bold uppercase tracking-wider text-[#00743b] mb-1">
+                                <i class="fa-regular fa-calendar-check mr-1"></i> Aktive Heimrunde wählen
+                            </label>
+                            <div class="relative flex items-center">
+                                <select id="tv-round-select" onchange="selectTvRound(this.value)" class="w-full max-w-full truncate pr-8 py-1.5 pl-2 text-sm font-bold text-gray-900 bg-transparent border-0 focus:ring-0 appearance-none cursor-pointer">
+                                    <option value="">-- Runde wählen --</option>
+                                </select>
+                                <i class="fa-solid fa-chevron-down text-xs text-[#00743b] pointer-events-none absolute right-2"></i>
+                            </div>
+                            <p id="tv-round-subtitle" class="hidden text-[11px] text-gray-500 px-2 pt-0.5 truncate"></p>
+                        </div>
                     </div>
 
-                    <div id="tv-detail-content" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div id="tv-detail-content" class="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
                         <!-- Rendered dynamically by renderTvDetailOverview() -->
                     </div>
                 </div>
@@ -1430,9 +1439,9 @@
 
                     <!-- Zeile 1: Runde, Name, Rolle -->
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div>
+                        <div class="min-w-0">
                             <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Heimrunde / Datum *</label>
-                            <select id="fb-round-select" onchange="onFeedbackRoundSelectChange(this.value)" class="w-full border-gray-300 rounded-xl p-2.5 text-sm bg-white border font-medium">
+                            <select id="fb-round-select" onchange="onFeedbackRoundSelectChange(this.value)" class="w-full max-w-full truncate border-gray-300 rounded-xl p-2.5 text-sm bg-white border font-medium">
                                 <option value="__custom__">-- Runde manuell eingeben --</option>
                             </select>
                             <input type="text" id="fb-round-custom" class="mt-2 w-full border-gray-300 rounded-xl p-2 text-sm bg-white border" placeholder="z.B. Heimrunde Herren 1 (14.11.2026)">
@@ -1599,7 +1608,7 @@
                         <i class="fa-solid fa-inbox text-[#00743b] mr-2"></i> Eingegangene Rückmeldungen (<span id="feedback-list-total">0</span>)
                     </h3>
                     <div class="flex gap-2">
-                        <select id="fb-filter-round" onchange="renderFeedbackList()" class="border-gray-300 rounded-lg p-2 text-xs bg-gray-50 border font-semibold">
+                        <select id="fb-filter-round" onchange="renderFeedbackList()" class="w-full sm:w-auto max-w-full truncate border-gray-300 rounded-lg p-2 text-xs bg-gray-50 border font-semibold">
                             <option value="ALL">Alle Runden anzeigen</option>
                         </select>
                     </div>
@@ -5843,8 +5852,7 @@
             if (formSel) {
                 const prevVal = formSel.value;
                 let opts = sortedRounds.map(r => {
-                    const lbl = `${formatDateDisplay(new Date(r.dateKey + 'T12:00:00'))} – ${r.title}`;
-                    return `<option value="${r.id}">${escapeHtml(lbl)}</option>`;
+                    return `<option value="${r.id}">${escapeHtml(formatCompactRoundOption(r))}</option>`;
                 }).join('');
                 opts += `<option value="__custom__">-- Andere / Manuelle Runde eingeben --</option>`;
                 formSel.innerHTML = opts;
@@ -6951,8 +6959,22 @@
             renderTvDetailOverview();
         }
 
+        function formatCompactRoundOption(r) {
+            const d = new Date(r.dateKey + 'T12:00:00');
+            const shortDate = isNaN(d.getTime())
+                ? r.dateKey
+                : d.toLocaleDateString('de-CH', { weekday: 'short', day: '2-digit', month: '2-digit', year: '2-digit' });
+            const cleanTitle = (r.title || 'Heimrunde')
+                .replace(/^Heimrunde\s+/i, '')
+                .replace(/^SVL\s+White\s+Horse\s+/i, '')
+                .replace(/\s+–\s+.*$/, '')
+                .trim();
+            return `${shortDate} · ${cleanTitle || r.title}`;
+        }
+
         function renderTvDetailOverview() {
             const tvSel = document.getElementById('tv-round-select');
+            const subEl = document.getElementById('tv-round-subtitle');
             const contentEl = document.getElementById('tv-detail-content');
             const pdfBtn = document.getElementById('tv-locker-pdf-btn');
             if (!tvSel || !contentEl) return;
@@ -6966,15 +6988,20 @@
             }
 
             tvSel.innerHTML = `<option value="">-- Runde wählen --</option>` + sorted.map(r => {
-                const dStr = formatDateDisplay(new Date(r.dateKey + 'T12:00:00'));
-                return `<option value="${r.id}" ${r.id === selectedTvRoundId ? 'selected' : ''}>${escapeHtml(dStr)} – ${escapeHtml(r.title)}</option>`;
+                return `<option value="${r.id}" ${r.id === selectedTvRoundId ? 'selected' : ''}>${escapeHtml(formatCompactRoundOption(r))}</option>`;
             }).join('');
 
             const r = sorted.find(x => x.id === selectedTvRoundId);
             if (!r) {
                 if (pdfBtn) pdfBtn.classList.add('hidden');
+                if (subEl) subEl.classList.add('hidden');
                 contentEl.innerHTML = `<div class="col-span-full text-center text-xs text-gray-500 py-4 italic">Noch keine Heimrunden in der Detailplanung erfasst.</div>`;
                 return;
+            }
+            if (subEl) {
+                const fullDate = formatDateDisplay(new Date(r.dateKey + 'T12:00:00'));
+                subEl.textContent = `${fullDate} • ${r.title}${r.location ? ' (' + r.location + ')' : ''}`;
+                subEl.classList.remove('hidden');
             }
 
             ensureRoundDetail(r);

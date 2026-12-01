@@ -384,6 +384,9 @@
                 <i class="fa-solid fa-clock-rotate-left mr-2 text-gray-600"></i> 6. Log
                 <span id="auditlog-count-badge" class="ml-2 text-[11px] px-2 py-0.5 rounded-full bg-gray-200 text-gray-800 font-bold">0</span>
             </button>
+            <button type="button" id="tab-btn-settings" onclick="switchMainTab('settings')" class="flex-1 min-w-[160px] py-3 px-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center text-gray-700 hover:bg-[#e6f4ed]">
+                <i class="fa-solid fa-sliders mr-2 text-[#00743b]"></i> 7. Einstellungen
+            </button>
         </div>
 
         <div id="view-helfer" class="space-y-8">
@@ -713,6 +716,7 @@
                                             <i class="fa-solid fa-plus"></i>
                                         </button>
                                     </div>
+                                    <div id="detail-quick-kickoffs-bar" class="mt-1.5 flex flex-wrap items-center gap-1 text-[11px]"></div>
                                 </div>
 
                                 <!-- 2. Garderoben-Konfiguration & Automatische Zuteilung -->
@@ -1619,6 +1623,202 @@
 
         </div> <!-- Ende view-feedback -->
 
+        <!-- ========================================================= -->
+        <!-- TAB 7: ADMIN-EINSTELLUNGEN & VORGABEN                     -->
+        <!-- ========================================================= -->
+        <div id="view-settings" class="space-y-8 hidden">
+            <div class="bg-white rounded-2xl shadow-sm p-4 sm:p-6 border-t-4 border-[#00743b] space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-4">
+                    <div>
+                        <span class="inline-block bg-[#e6f4ed] text-[#00743b] text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full mb-1">
+                            Administration &amp; Vereins-Vorgaben
+                        </span>
+                        <h2 class="text-xl font-bold text-gray-900 flex items-center">
+                            <i class="fa-solid fa-sliders text-[#00743b] mr-2"></i> Admin-Einstellungen &amp; Standardwerte
+                        </h2>
+                        <p class="text-xs sm:text-sm text-gray-600 mt-0.5">
+                            Definiere zentrale Vorgaben für Kioskkasse, Standardaufgaben, manuelle Spiel-Anspielzeiten, Schichten, Garderoben und Kontakte. Änderungen werden lokal und über Cloud-Sync gespeichert.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="resetAdminSettingsToDefault()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2 px-3.5 rounded-xl text-xs border border-gray-300 transition-colors inline-flex items-center">
+                            <i class="fa-solid fa-rotate-left mr-1.5"></i> Werkseinstellungen
+                        </button>
+                        <button type="button" onclick="saveAdminSettingsNow(true)" class="bg-[#00743b] hover:bg-[#00592d] text-white font-bold py-2 px-4 rounded-xl text-xs sm:text-sm shadow-sm transition-colors inline-flex items-center">
+                            <i class="fa-solid fa-check mr-1.5"></i> Einstellungen übernehmen &amp; speichern
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 1. Grundstock Kioskkasse & Reservekasse -->
+                <div class="bg-amber-50/60 border border-amber-200 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200 pb-3">
+                        <div>
+                            <h3 class="text-base font-extrabold text-amber-950 flex items-center">
+                                <i class="fa-solid fa-coins text-amber-600 mr-2"></i> 1. Grundstock Kioskkasse &amp; Reservekasse
+                            </h3>
+                            <p class="text-xs text-amber-800">Stückelung des fixen Wechselgeld-Grundstocks der Kioskkasse sowie Startbestand der Reservekasse definieren.</p>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <button type="button" onclick="applyFloatToAllRounds()" class="text-xs bg-white hover:bg-amber-100 text-amber-900 font-semibold px-3 py-1.5 rounded-lg border border-amber-300 transition-colors">
+                                <i class="fa-solid fa-arrows-rotate mr-1"></i> Auf alle Runden anwenden
+                            </button>
+                            <div class="bg-amber-600 text-white px-3.5 py-1.5 rounded-lg text-sm font-extrabold shadow-xs whitespace-nowrap">
+                                Stock: <span id="settings-float-total">CHF 200.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="settings-float-denom-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5"></div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                        <div class="bg-white border border-amber-200 rounded-xl p-3.5">
+                            <label for="settings-reserve-start" class="block text-xs font-bold text-emerald-900 uppercase mb-1">Startbestand Reservekasse Saison (CHF)</label>
+                            <input type="number" step="0.05" id="settings-reserve-start" oninput="updateFinanceGlobal('reserveStartBalance', this.value)" class="w-full border-gray-300 rounded-lg p-2 text-sm font-bold bg-gray-50 border">
+                        </div>
+                        <div class="bg-white border border-amber-200 rounded-xl p-3.5">
+                            <label for="settings-default-ref-fee" class="block text-xs font-bold text-red-800 uppercase mb-1">Richtwert Schiri-Entschädigung pro Spiel (CHF)</label>
+                            <input type="number" step="5" min="0" id="settings-default-ref-fee" oninput="updateAdminSettingField('defaultRefFeePerGame', this.value)" class="w-full border-gray-300 rounded-lg p-2 text-sm font-bold bg-gray-50 border">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Standard-Aufgaben für Tagesverantwortliche -->
+                <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3">
+                        <div>
+                            <h3 class="text-base font-extrabold text-gray-900 flex items-center">
+                                <i class="fa-solid fa-clipboard-check text-[#00743b] mr-2"></i> 2. Standard-Aufgaben für Tagesverantwortliche
+                            </h3>
+                            <p class="text-xs text-gray-600">Diese Aufgabenliste wird beim Klick auf „Standard-Aufgaben einfügen“ in der Detailplanung (und optional automatisch bei neuen Runden) verwendet.</p>
+                        </div>
+                        <label class="inline-flex items-center gap-2 text-xs font-bold text-[#004724] bg-[#e6f4ed] px-3 py-1.5 rounded-xl border border-[#00743b]/25 cursor-pointer">
+                            <input type="checkbox" id="settings-auto-tasks" onchange="updateAdminSettingField('autoInsertDefaultTasks', this.checked)" class="rounded text-[#00743b]">
+                            <span>Bei neuen Heimrunden automatisch einfügen</span>
+                        </label>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <select id="settings-new-task-phase" class="border-gray-300 rounded-xl p-2 text-xs bg-white border font-semibold sm:w-44">
+                            <option value="Vor Spielbeginn">Vor Spielbeginn</option>
+                            <option value="Während Runde">Während Runde</option>
+                            <option value="Nach Spielende">Nach Spielende</option>
+                        </select>
+                        <input type="text" id="settings-new-task-text" onkeydown="if(event.key==='Enter'){event.preventDefault(); addAdminDefaultTask();}" class="flex-1 border-gray-300 rounded-xl p-2 text-sm bg-white border" placeholder="Neue Standard-Aufgabe eingeben...">
+                        <button type="button" onclick="addAdminDefaultTask()" class="bg-[#00743b] hover:bg-[#00592d] text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap">
+                            <i class="fa-solid fa-plus mr-1"></i> Hinzufügen
+                        </button>
+                    </div>
+
+                    <div id="settings-default-tasks-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- 3. Standard-Anspielzeiten & Spiel-Intervall (Manuelle Spiel-Erfassung) -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 sm:p-5 space-y-4">
+                        <div class="border-b pb-2.5">
+                            <h3 class="text-base font-extrabold text-gray-900 flex items-center">
+                                <i class="fa-solid fa-clock text-[#e1001a] mr-2"></i> 3. Standard-Anspielzeiten (Manuelle Spiele)
+                            </h3>
+                            <p class="text-xs text-gray-600 mt-0.5">Lege die Startzeit des ersten Spiels sowie den zeitlichen Abstand zwischen zwei Spielen fest. Beim manuellen Erfassen in der Detailplanung wird automatisch die nächste Anspielzeit vorgeschlagen.</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="settings-first-kickoff" class="block text-xs font-bold text-gray-700 mb-1">Erste Anspielzeit</label>
+                                <input type="time" id="settings-first-kickoff" onchange="updateAdminSettingField('defaultFirstKickoff', this.value)" class="w-full border-gray-300 rounded-xl p-2 text-sm font-bold bg-white border">
+                            </div>
+                            <div>
+                                <label for="settings-game-interval" class="block text-xs font-bold text-gray-700 mb-1">Spiel-Abstand (Minuten)</label>
+                                <input type="number" min="15" max="180" step="5" id="settings-game-interval" oninput="updateAdminSettingField('defaultGameIntervalMin', this.value)" class="w-full border-gray-300 rounded-xl p-2 text-sm font-bold bg-white border">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="settings-quick-kickoffs" class="block text-xs font-bold text-gray-700 mb-1">Schnellwahl-Anspielzeiten (kommagetrennt)</label>
+                            <input type="text" id="settings-quick-kickoffs" oninput="updateAdminSettingField('quickKickoffTimes', this.value)" class="w-full border-gray-300 rounded-xl p-2 text-sm bg-white border font-mono" placeholder="09:00, 09:55, 10:50, 11:45, 12:40, 13:35, 14:30, 15:25">
+                            <p class="text-[11px] text-gray-500 mt-1">Erscheinen in der Detailplanung als 1-Klick-Buttons direkt unter dem Zeitfeld.</p>
+                        </div>
+                    </div>
+
+                    <!-- 4. Weitere Vereins- & Spieltags-Vorgaben -->
+                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 sm:p-5 space-y-4">
+                        <div class="border-b pb-2.5">
+                            <h3 class="text-base font-extrabold text-gray-900 flex items-center">
+                                <i class="fa-solid fa-building-shield text-[#00743b] mr-2"></i> 4. Verein, Halle, Schichten &amp; Garderoben
+                            </h3>
+                            <p class="text-xs text-gray-600 mt-0.5">Weitere hilfreiche Standardwerte für neue Runden und den Helfereinsatz-Plan.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="settings-club-name" class="block text-xs font-bold text-gray-700 mb-1">Standard-Vereinsname</label>
+                                <input type="text" id="settings-club-name" oninput="updateAdminSettingField('defaultClubName', this.value)" class="w-full border-gray-300 rounded-xl p-2 text-sm bg-white border" placeholder="SVL White Horse">
+                            </div>
+                            <div>
+                                <label for="settings-default-hall" class="block text-xs font-bold text-gray-700 mb-1">Standard-Heimhalle / Ort</label>
+                                <input type="text" id="settings-default-hall" oninput="updateAdminSettingField('defaultHallLocation', this.value)" class="w-full border-gray-300 rounded-xl p-2 text-sm bg-white border" placeholder="z.B. MZH Schafisheim">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-gray-600 mb-1">Morgen Start</label>
+                                <input type="time" id="settings-morn-start" onchange="updateAdminSettingField('mornStart', this.value)" class="w-full border-gray-300 rounded-lg p-1.5 text-xs bg-white border font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-gray-600 mb-1">Morgen Ende</label>
+                                <input type="time" id="settings-morn-end" onchange="updateAdminSettingField('mornEnd', this.value)" class="w-full border-gray-300 rounded-lg p-1.5 text-xs bg-white border font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-gray-600 mb-1">Nachm. Start</label>
+                                <input type="time" id="settings-aft-start" onchange="updateAdminSettingField('aftStart', this.value)" class="w-full border-gray-300 rounded-lg p-1.5 text-xs bg-white border font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-gray-600 mb-1">Nachm. Ende</label>
+                                <input type="time" id="settings-aft-end" onchange="updateAdminSettingField('aftEnd', this.value)" class="w-full border-gray-300 rounded-lg p-1.5 text-xs bg-white border font-semibold">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                            <div>
+                                <label class="block text-[11px] font-bold text-gray-600 mb-1">Soll Kiosk</label>
+                                <input type="number" min="0" id="settings-req-kiosk" oninput="updateAdminSettingField('reqKiosk', this.value)" class="w-full border-gray-300 rounded-lg p-1.5 text-xs bg-white border font-bold text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-gray-600 mb-1">Soll Schiri</label>
+                                <input type="number" min="0" id="settings-req-schiri" oninput="updateAdminSettingField('reqSchiri', this.value)" class="w-full border-gray-300 rounded-lg p-1.5 text-xs bg-white border font-bold text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-gray-600 mb-1">Soll Strafbank</label>
+                                <input type="number" min="0" id="settings-req-strafbank" oninput="updateAdminSettingField('reqStrafbank', this.value)" class="w-full border-gray-300 rounded-lg p-1.5 text-xs bg-white border font-bold text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-gray-600 mb-1">Soll Support</label>
+                                <input type="number" min="0" id="settings-req-support" oninput="updateAdminSettingField('reqSupport', this.value)" class="w-full border-gray-300 rounded-lg p-1.5 text-xs bg-white border font-bold text-center">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 pt-1">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Anzahl Team-Garderoben</label>
+                                <input type="number" min="1" max="20" id="settings-locker-count" oninput="updateAdminSettingField('defaultLockerCount', this.value)" class="w-full border-gray-300 rounded-xl p-2 text-sm bg-white border font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Start-Nr. Garderoben</label>
+                                <input type="number" min="1" max="50" id="settings-locker-start" oninput="updateAdminSettingField('defaultLockerStart', this.value)" class="w-full border-gray-300 rounded-xl p-2 text-sm bg-white border font-bold">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="settings-emergency-notes" class="block text-xs font-bold text-gray-700 mb-1">Standard-Hinweise / Kontakte für neue Runden</label>
+                            <textarea id="settings-emergency-notes" rows="2" oninput="updateAdminSettingField('defaultRoundNotes', this.value)" class="w-full border-gray-300 rounded-xl p-2 text-xs bg-white border" placeholder="z.B. Hallenwart Tel. ..., Schlüsselbox Code ..., Notfallnummer 144"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> <!-- Ende view-settings -->
+
         <!-- Lightbox für vergrösserte Foto-Ansicht -->
         <div id="fb-photo-lightbox" onclick="closePhotoLightbox()" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 cursor-zoom-out">
             <div class="relative max-w-4xl max-h-[90vh]" onclick="event.stopPropagation()">
@@ -1633,7 +1833,7 @@
 
     <!-- Mobile Bottom Quick-Navigation (< 768px) -->
     <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t-2 border-[#00743b]/30 shadow-lg mobile-bottom-nav">
-        <div class="grid grid-cols-6 text-[10px] font-bold">
+        <div class="grid grid-cols-7 text-[10px] font-bold">
             <button type="button" id="mnav-btn-helfer" onclick="switchMainTab('helfer', true)" class="py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-[#00743b] bg-[#e6f4ed]/60">
                 <i class="fa-solid fa-users-gear text-sm"></i>
                 <span>Helfer</span>
@@ -1658,6 +1858,10 @@
             <button type="button" id="mnav-btn-auditlog" onclick="switchMainTab('auditlog', true)" class="py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-gray-600">
                 <i class="fa-solid fa-clock-rotate-left text-sm"></i>
                 <span>Log</span>
+            </button>
+            <button type="button" id="mnav-btn-settings" onclick="switchMainTab('settings', true)" class="py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-gray-600">
+                <i class="fa-solid fa-sliders text-sm"></i>
+                <span>Admin</span>
             </button>
         </div>
     </nav>
@@ -1809,6 +2013,77 @@
         let selectedRoundLogId = '';
         let selectedDetailRoundId = '';
         let selectedTvRoundId = '';
+
+        const ADMIN_SETTINGS_STORAGE_KEY = 'helferplaner.adminSettings.v1';
+        const DEFAULT_ADMIN_TASKS = [
+            { id: 'def_t1', phase: 'Vor Spielbeginn', text: 'Hallenschlüssel abholen & Türen öffnen' },
+            { id: 'def_t2', phase: 'Vor Spielbeginn', text: 'Garderoben-Beschriftungen an den Türen anbringen' },
+            { id: 'def_t3', phase: 'Vor Spielbeginn', text: 'Kioskkasse mit Grundstock bereitstellen & Geräte einschalten' },
+            { id: 'def_t4', phase: 'Vor Spielbeginn', text: 'Schiritisch & Matchblatt-Tablet / Matchuhr prüfen' },
+            { id: 'def_t5', phase: 'Während Runde', text: 'Schiedsrichter-Spesen aus Reservekasse auszahlen & Quittung unterschreiben lassen' },
+            { id: 'def_t6', phase: 'Nach Spielende', text: 'Kioskkasse zählen & überschüssiges Bargeld in Reservekasse umlagern' },
+            { id: 'def_t7', phase: 'Nach Spielende', text: 'Kiosk-Verbrauch & Rückmeldung (HotDogs/Sandwiches/Fotos) erfassen' },
+            { id: 'def_t8', phase: 'Nach Spielende', text: 'Halle, Garderoben & Kiosk kontrollieren und abschliessen' }
+        ];
+
+        function getDefaultAdminSettings() {
+            return {
+                defaultTasks: DEFAULT_ADMIN_TASKS.map(t => Object.assign({}, t)),
+                autoInsertDefaultTasks: false,
+                defaultFirstKickoff: '09:00',
+                defaultGameIntervalMin: 55,
+                quickKickoffTimes: '09:00, 09:55, 10:50, 11:45, 12:40, 13:35, 14:30, 15:25',
+                defaultClubName: 'SVL White Horse',
+                defaultHallLocation: '',
+                mornStart: '08:00',
+                mornEnd: '12:30',
+                aftStart: '12:30',
+                aftEnd: '17:00',
+                reqKiosk: 2,
+                reqSchiri: 2,
+                reqStrafbank: 1,
+                reqSupport: 0,
+                defaultLockerCount: 4,
+                defaultLockerStart: 1,
+                defaultRefFeePerGame: 30,
+                defaultRoundNotes: ''
+            };
+        }
+
+        let adminSettings = getDefaultAdminSettings();
+
+        function loadAdminSettingsFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(ADMIN_SETTINGS_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    adminSettings = Object.assign(getDefaultAdminSettings(), parsed);
+                    if (!Array.isArray(adminSettings.defaultTasks)) {
+                        adminSettings.defaultTasks = getDefaultAdminSettings().defaultTasks;
+                    }
+                    if (parsed.financeFloatCounts) {
+                        financeSettings.floatCounts = Object.assign({}, DEFAULT_FLOAT_COUNTS, parsed.financeFloatCounts);
+                    }
+                    if (typeof parsed.reserveStartBalance === 'number') {
+                        financeSettings.reserveStartBalance = parsed.reserveStartBalance;
+                    }
+                }
+            } catch (e) {}
+            if (clubNameInput && !clubNameInput.value && adminSettings.defaultClubName) {
+                clubNameInput.value = adminSettings.defaultClubName;
+            }
+        }
+
+        function persistAdminSettingsLocal() {
+            try {
+                const toSave = Object.assign({}, adminSettings, {
+                    financeFloatCounts: financeSettings.floatCounts,
+                    reserveStartBalance: financeSettings.reserveStartBalance
+                });
+                localStorage.setItem(ADMIN_SETTINGS_STORAGE_KEY, JSON.stringify(toSave));
+            } catch (e) {}
+        }
+
         const KIOSK_DENOMINATIONS = [
             { key: 'c050', label: '0.50 Fr.', type: 'Münze', value: 0.5 },
             { key: 'c1',   label: '1.– Fr.',  type: 'Münze', value: 1 },
@@ -1849,11 +2124,26 @@
             if (!homeGames[teamId]) {
                 homeGames[teamId] = {
                     dateKey: '',
-                    location: '',
-                    times: { mornStart: '08:00', mornEnd: '12:30', aftStart: '12:30', aftEnd: '17:00' },
+                    location: adminSettings.defaultHallLocation || '',
+                    times: {
+                        mornStart: adminSettings.mornStart || '08:00',
+                        mornEnd: adminSettings.mornEnd || '12:30',
+                        aftStart: adminSettings.aftStart || '12:30',
+                        aftEnd: adminSettings.aftEnd || '17:00'
+                    },
                     reqs: {
-                        morn: { kiosk: 2, schiri: 2, strafbank: 1, support: 0 },
-                        aft: { kiosk: 2, schiri: 2, strafbank: 1, support: 0 }
+                        morn: {
+                            kiosk: Number(adminSettings.reqKiosk) || 0,
+                            schiri: Number(adminSettings.reqSchiri) || 0,
+                            strafbank: Number(adminSettings.reqStrafbank) || 0,
+                            support: Number(adminSettings.reqSupport) || 0
+                        },
+                        aft: {
+                            kiosk: Number(adminSettings.reqKiosk) || 0,
+                            schiri: Number(adminSettings.reqSchiri) || 0,
+                            strafbank: Number(adminSettings.reqStrafbank) || 0,
+                            support: Number(adminSettings.reqSupport) || 0
+                        }
                     }
                 };
             }
@@ -3210,7 +3500,7 @@
         function saveProject() {
             logChange('Datei & Cloud', 'Backup gespeichert', 'Lokale Datei helferplan.json heruntergeladen');
             flushSessionLogNow(false);
-            const data = { teams, teamSettings, homeGames, currentPlan, clubName: clubNameInput.value, roundLogs, financeSettings, changeLogs, feedbackEntries };
+            const data = { teams, teamSettings, homeGames, currentPlan, clubName: clubNameInput.value, roundLogs, financeSettings, adminSettings, changeLogs, feedbackEntries };
             const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -3264,6 +3554,10 @@
                             financeSettings.floatCounts = Object.assign({}, DEFAULT_FLOAT_COUNTS);
                         }
                         recalcFloatFromCounts(false);
+                    }
+                    if(data.adminSettings) {
+                        adminSettings = Object.assign(getDefaultAdminSettings(), data.adminSettings);
+                        persistAdminSettingsLocal();
                     }
                     teams.forEach(t => initTeamSettings(t.id, t.name));
 
@@ -3494,9 +3788,9 @@
         ];
 
         function switchMainTab(tab, fromMobileNav = false) {
-            const views = { helfer: 'view-helfer', detail: 'view-detail', kiosk: 'view-kiosk', finanzen: 'view-finanzen', auditlog: 'view-auditlog', feedback: 'view-feedback' };
-            const btns = { helfer: 'tab-btn-helfer', detail: 'tab-btn-detail', kiosk: 'tab-btn-kiosk', finanzen: 'tab-btn-finanzen', auditlog: 'tab-btn-auditlog', feedback: 'tab-btn-feedback' };
-            const mbtns = { helfer: 'mnav-btn-helfer', detail: 'mnav-btn-detail', kiosk: 'mnav-btn-kiosk', finanzen: 'mnav-btn-finanzen', auditlog: 'mnav-btn-auditlog', feedback: 'mnav-btn-feedback' };
+            const views = { helfer: 'view-helfer', detail: 'view-detail', kiosk: 'view-kiosk', finanzen: 'view-finanzen', auditlog: 'view-auditlog', feedback: 'view-feedback', settings: 'view-settings' };
+            const btns = { helfer: 'tab-btn-helfer', detail: 'tab-btn-detail', kiosk: 'tab-btn-kiosk', finanzen: 'tab-btn-finanzen', auditlog: 'tab-btn-auditlog', feedback: 'tab-btn-feedback', settings: 'tab-btn-settings' };
+            const mbtns = { helfer: 'mnav-btn-helfer', detail: 'mnav-btn-detail', kiosk: 'mnav-btn-kiosk', finanzen: 'mnav-btn-finanzen', auditlog: 'mnav-btn-auditlog', feedback: 'mnav-btn-feedback', settings: 'mnav-btn-settings' };
             Object.keys(views).forEach(k => {
                 const vEl = document.getElementById(views[k]);
                 const bEl = document.getElementById(btns[k]);
@@ -3533,14 +3827,25 @@
                 syncRoundsFromPlan(false);
                 renderFeedbackSection();
             }
+            if (tab === 'settings') {
+                renderAdminSettingsSection();
+            }
         }
 
         function createDefaultRoundLog(dateKey, title, location = '') {
+            const initialTasks = adminSettings.autoInsertDefaultTasks
+                ? (adminSettings.defaultTasks || []).map((d, idx) => ({
+                    id: 'tsk_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
+                    phase: d.phase || 'Vor Spielbeginn',
+                    text: d.text,
+                    done: false
+                }))
+                : [];
             return {
                 id: 'round_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
                 dateKey: dateKey || formatDateKey(new Date()),
                 title: title || 'Heimrunde',
-                location: location || '',
+                location: location || adminSettings.defaultHallLocation || '',
                 kiosk: {
                     items: {
                         brot: { ordered: 0, used: 0 },
@@ -3564,13 +3869,13 @@
                     notes: ''
                 },
                 detail: {
-                    tasks: [],
-                    notes: '',
+                    tasks: initialTasks,
+                    notes: adminSettings.defaultRoundNotes || '',
                     docs: [],
                     games: [],
                     lockerConfig: {
-                        teamLockerCount: 4,
-                        startNumber: 1,
+                        teamLockerCount: Math.max(1, parseInt(adminSettings.defaultLockerCount) || 4),
+                        startNumber: Math.max(1, parseInt(adminSettings.defaultLockerStart) || 1),
                         hasGirlsLocker: false,
                         hasRefMaleLocker: true,
                         hasRefFemaleLocker: false
@@ -4819,6 +5124,7 @@
                 clubName: clubNameInput.value,
                 roundLogs,
                 financeSettings,
+                adminSettings,
                 changeLogs,
                 feedbackEntries,
                 updatedAt: new Date().toISOString()
@@ -4872,6 +5178,10 @@
                         financeSettings.floatCounts = Object.assign({}, DEFAULT_FLOAT_COUNTS);
                     }
                     recalcFloatFromCounts(false);
+                }
+                if (data.adminSettings) {
+                    adminSettings = Object.assign(getDefaultAdminSettings(), data.adminSettings);
+                    persistAdminSettingsLocal();
                 }
                 teams.forEach(t => initTeamSettings(t.id, t.name));
 
@@ -6130,6 +6440,8 @@
             renderDetailDocsList();
             // Games
             renderDetailGamesList();
+            updateSuggestedManualKickoff(r);
+            renderDetailQuickKickoffsBar();
             // Locker config
             const cfg = det.lockerConfig;
             document.getElementById('detail-locker-count').value = cfg.teamLockerCount ?? 4;
@@ -6170,16 +6482,9 @@
         function addDefaultTasksToRound() {
             const r = getActiveDetailRound();
             if (!r) return;
-            const defaults = [
-                { phase: 'Vor Spielbeginn', text: 'Hallenschlüssel abholen & Türen öffnen' },
-                { phase: 'Vor Spielbeginn', text: 'Garderoben-Beschriftungen an den Türen anbringen' },
-                { phase: 'Vor Spielbeginn', text: 'Kioskkasse mit Grundstock bereitstellen & Geräte einschalten' },
-                { phase: 'Vor Spielbeginn', text: 'Schiritisch & Matchblatt-Tablet / Matchuhr prüfen' },
-                { phase: 'Während Runde', text: 'Schiedsrichter-Spesen aus Reservekasse auszahlen & Quittung unterschreiben lassen' },
-                { phase: 'Nach Spielende', text: 'Kioskkasse zählen & überschüssiges Bargeld in Reservekasse umlagern' },
-                { phase: 'Nach Spielende', text: 'Kiosk-Verbrauch & Rückmeldung (HotDogs/Sandwiches/Fotos) erfassen' },
-                { phase: 'Nach Spielende', text: 'Halle, Garderoben & Kiosk kontrollieren und abschliessen' }
-            ];
+            const defaults = (adminSettings.defaultTasks && adminSettings.defaultTasks.length > 0)
+                ? adminSettings.defaultTasks
+                : DEFAULT_ADMIN_TASKS;
             defaults.forEach((d, idx) => {
                 if (!r.detail.tasks.some(t => t.text === d.text)) {
                     r.detail.tasks.push({
@@ -6574,6 +6879,7 @@
             r.detail.games.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
             document.getElementById('detail-manual-home').value = '';
             document.getElementById('detail-manual-away').value = '';
+            updateSuggestedManualKickoff(r);
             logChange('Detailplanung', 'Spiel manuell erfasst', `${r.title}: ${timeVal} ${homeVal} – ${awayVal}`);
             renderDetailGamesList();
             autoAssignLockerRooms(false);
@@ -7343,6 +7649,241 @@
             } catch (e) {}
             applyDarkMode(isDark);
         }
+
+        // ==========================================
+        // ADMIN-EINSTELLUNGEN LOGIK & RENDERING
+        // ==========================================
+        function addMinutesToTimeStr(timeStr, addMin) {
+            const parts = (timeStr || '09:00').split(':').map(Number);
+            const baseMins = (parts[0] || 0) * 60 + (parts[1] || 0);
+            const total = (baseMins + (Number(addMin) || 0)) % (24 * 60);
+            const hh = String(Math.floor(total / 60)).padStart(2, '0');
+            const mm = String(total % 60).padStart(2, '0');
+            return `${hh}:${mm}`;
+        }
+
+        function updateSuggestedManualKickoff(r) {
+            const timeInp = document.getElementById('detail-manual-time');
+            if (!timeInp) return;
+            const interval = Math.max(5, parseInt(adminSettings.defaultGameIntervalMin) || 55);
+            const firstTime = adminSettings.defaultFirstKickoff || '09:00';
+            if (!r || !r.detail || !Array.isArray(r.detail.games) || r.detail.games.length === 0) {
+                timeInp.value = firstTime;
+                return;
+            }
+            const sortedGames = [...r.detail.games].filter(g => g.time).sort((a, b) => a.time.localeCompare(b.time));
+            if (sortedGames.length === 0) {
+                timeInp.value = firstTime;
+            } else {
+                const lastTime = sortedGames[sortedGames.length - 1].time;
+                timeInp.value = addMinutesToTimeStr(lastTime, interval);
+            }
+        }
+
+        function renderDetailQuickKickoffsBar() {
+            const bar = document.getElementById('detail-quick-kickoffs-bar');
+            if (!bar) return;
+            const times = (adminSettings.quickKickoffTimes || '')
+                .split(',')
+                .map(s => s.trim())
+                .filter(s => /^\d{1,2}:\d{2}$/.test(s));
+            if (times.length === 0) {
+                bar.innerHTML = '';
+                return;
+            }
+            bar.innerHTML = `<span class="text-gray-500 font-semibold mr-1">Schnellwahl:</span>` + times.map(t => {
+                const norm = t.length === 4 ? '0' + t : t;
+                return `<button type="button" onclick="const inp=document.getElementById('detail-manual-time'); if(inp) inp.value='${norm}';" class="px-2 py-0.5 rounded bg-white hover:bg-[#e6f4ed] text-gray-700 hover:text-[#00592d] border border-gray-300 font-mono font-semibold transition-colors">${escapeHtml(norm)}</button>`;
+            }).join('');
+        }
+
+        function updateAdminSettingField(key, val) {
+            const numFields = ['defaultGameIntervalMin', 'reqKiosk', 'reqSchiri', 'reqStrafbank', 'reqSupport', 'defaultLockerCount', 'defaultLockerStart', 'defaultRefFeePerGame'];
+            if (numFields.includes(key)) {
+                adminSettings[key] = Math.max(0, parseFloat(val) || 0);
+            } else {
+                adminSettings[key] = val;
+            }
+            if (key === 'defaultClubName' && clubNameInput) {
+                clubNameInput.value = val;
+            }
+            persistAdminSettingsLocal();
+            renderDetailQuickKickoffsBar();
+            scheduleCloudAutoSave();
+        }
+
+        function updateSettingsFloatCount(denomKey, val) {
+            updateFloatCount(denomKey, val);
+            const subEl = document.getElementById(`settings-float-sub-${denomKey}`);
+            const meta = KIOSK_DENOMINATIONS.find(d => d.key === denomKey);
+            if (subEl && meta) {
+                subEl.textContent = formatCHF((financeSettings.floatCounts[denomKey] || 0) * meta.value);
+            }
+            const totEl = document.getElementById('settings-float-total');
+            if (totEl) totEl.textContent = formatCHF(financeSettings.defaultKioskFloat);
+            persistAdminSettingsLocal();
+            scheduleCloudAutoSave();
+        }
+
+        function addAdminDefaultTask() {
+            const phaseEl = document.getElementById('settings-new-task-phase');
+            const textEl = document.getElementById('settings-new-task-text');
+            if (!textEl) return;
+            const text = textEl.value.trim();
+            if (!text) return;
+            const phase = phaseEl ? phaseEl.value : 'Vor Spielbeginn';
+            if (!Array.isArray(adminSettings.defaultTasks)) adminSettings.defaultTasks = [];
+            adminSettings.defaultTasks.push({
+                id: 'def_t_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                phase,
+                text
+            });
+            textEl.value = '';
+            persistAdminSettingsLocal();
+            renderAdminDefaultTasksList();
+            logChange('Einstellungen', 'Standard-Aufgabe hinzugefügt', `[${phase}] ${text}`);
+            scheduleCloudAutoSave();
+        }
+
+        function updateAdminDefaultTask(taskId, field, val) {
+            const item = (adminSettings.defaultTasks || []).find(t => t.id === taskId);
+            if (!item) return;
+            item[field] = val;
+            persistAdminSettingsLocal();
+            scheduleCloudAutoSave();
+        }
+
+        function moveAdminDefaultTask(index, delta) {
+            const list = adminSettings.defaultTasks || [];
+            const target = index + delta;
+            if (target < 0 || target >= list.length) return;
+            const [moved] = list.splice(index, 1);
+            list.splice(target, 0, moved);
+            persistAdminSettingsLocal();
+            renderAdminDefaultTasksList();
+            scheduleCloudAutoSave();
+        }
+
+        function removeAdminDefaultTask(taskId) {
+            adminSettings.defaultTasks = (adminSettings.defaultTasks || []).filter(t => t.id !== taskId);
+            persistAdminSettingsLocal();
+            renderAdminDefaultTasksList();
+            scheduleCloudAutoSave();
+        }
+
+        function renderAdminDefaultTasksList() {
+            const container = document.getElementById('settings-default-tasks-list');
+            if (!container) return;
+            const list = adminSettings.defaultTasks || [];
+            if (list.length === 0) {
+                container.innerHTML = `<div class="text-center text-xs text-gray-400 italic py-4 bg-white rounded-xl border border-dashed border-gray-300">Keine Standard-Aufgaben definiert. Füge oben eine neue Aufgabe hinzu.</div>`;
+                return;
+            }
+            container.innerHTML = list.map((t, idx) => `
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-white border border-gray-200 rounded-xl p-2.5 shadow-2xs">
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="moveAdminDefaultTask(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-1 text-xs rounded border border-gray-200 hover:bg-gray-100 disabled:opacity-30" title="Nach oben">
+                            <i class="fa-solid fa-arrow-up"></i>
+                        </button>
+                        <button type="button" onclick="moveAdminDefaultTask(${idx}, 1)" ${idx === list.length - 1 ? 'disabled' : ''} class="px-1.5 py-1 text-xs rounded border border-gray-200 hover:bg-gray-100 disabled:opacity-30" title="Nach unten">
+                            <i class="fa-solid fa-arrow-down"></i>
+                        </button>
+                    </div>
+                    <select onchange="updateAdminDefaultTask('${t.id}', 'phase', this.value)" class="border-gray-300 rounded-lg p-1.5 text-xs bg-gray-50 border font-bold sm:w-40">
+                        <option value="Vor Spielbeginn" ${t.phase === 'Vor Spielbeginn' ? 'selected' : ''}>Vor Spielbeginn</option>
+                        <option value="Während Runde" ${t.phase === 'Während Runde' ? 'selected' : ''}>Während Runde</option>
+                        <option value="Nach Spielende" ${t.phase === 'Nach Spielende' ? 'selected' : ''}>Nach Spielende</option>
+                    </select>
+                    <input type="text" value="${escapeHtml(t.text)}" oninput="updateAdminDefaultTask('${t.id}', 'text', this.value)" class="flex-1 border-gray-300 rounded-lg p-1.5 text-xs sm:text-sm bg-white border font-medium">
+                    <button type="button" onclick="removeAdminDefaultTask('${t.id}')" class="text-red-500 hover:text-red-700 px-2 py-1 text-xs self-end sm:self-auto" title="Löschen">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderAdminSettingsSection() {
+            // 1. Float denomination grid in settings
+            const grid = document.getElementById('settings-float-denom-grid');
+            if (grid) {
+                if (!financeSettings.floatCounts) financeSettings.floatCounts = Object.assign({}, DEFAULT_FLOAT_COUNTS);
+                grid.innerHTML = KIOSK_DENOMINATIONS.map(d => {
+                    const cnt = financeSettings.floatCounts[d.key] ?? 0;
+                    const sub = cnt * d.value;
+                    const isCoin = d.type === 'Münze';
+                    return `
+                        <div class="bg-white border ${isCoin ? 'border-amber-200' : 'border-emerald-200'} rounded-lg p-2.5 flex flex-col justify-between shadow-2xs">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-extrabold text-gray-800">${d.label}</span>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded font-semibold ${isCoin ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${d.type}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 my-1">
+                                <input type="number" min="0" step="1" value="${cnt}" oninput="updateSettingsFloatCount('${d.key}', this.value)" class="w-full border-gray-300 rounded p-1.5 text-center text-sm font-bold bg-gray-50 focus:bg-white border">
+                                <span class="text-xs text-gray-400">Stk.</span>
+                            </div>
+                            <div id="settings-float-sub-${d.key}" class="text-[11px] text-right font-semibold text-gray-600">${formatCHF(sub)}</div>
+                        </div>
+                    `;
+                }).join('');
+                recalcFloatFromCounts(false);
+                const totEl = document.getElementById('settings-float-total');
+                if (totEl) totEl.textContent = formatCHF(financeSettings.defaultKioskFloat);
+            }
+
+            // 2. Populate form fields
+            const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+            setVal('settings-reserve-start', financeSettings.reserveStartBalance);
+            setVal('settings-default-ref-fee', adminSettings.defaultRefFeePerGame);
+            const autoCb = document.getElementById('settings-auto-tasks');
+            if (autoCb) autoCb.checked = !!adminSettings.autoInsertDefaultTasks;
+
+            setVal('settings-first-kickoff', adminSettings.defaultFirstKickoff);
+            setVal('settings-game-interval', adminSettings.defaultGameIntervalMin);
+            setVal('settings-quick-kickoffs', adminSettings.quickKickoffTimes);
+
+            setVal('settings-club-name', adminSettings.defaultClubName);
+            setVal('settings-default-hall', adminSettings.defaultHallLocation);
+            setVal('settings-morn-start', adminSettings.mornStart);
+            setVal('settings-morn-end', adminSettings.mornEnd);
+            setVal('settings-aft-start', adminSettings.aftStart);
+            setVal('settings-aft-end', adminSettings.aftEnd);
+            setVal('settings-req-kiosk', adminSettings.reqKiosk);
+            setVal('settings-req-schiri', adminSettings.reqSchiri);
+            setVal('settings-req-strafbank', adminSettings.reqStrafbank);
+            setVal('settings-req-support', adminSettings.reqSupport);
+            setVal('settings-locker-count', adminSettings.defaultLockerCount);
+            setVal('settings-locker-start', adminSettings.defaultLockerStart);
+            setVal('settings-emergency-notes', adminSettings.defaultRoundNotes);
+
+            renderAdminDefaultTasksList();
+        }
+
+        function saveAdminSettingsNow(showAlert = false) {
+            persistAdminSettingsLocal();
+            renderFinanceSection();
+            renderDetailQuickKickoffsBar();
+            logChange('Einstellungen', 'Admin-Einstellungen gespeichert', `Kiosk-Stock: ${formatCHF(financeSettings.defaultKioskFloat)}, Erste Anspielzeit: ${adminSettings.defaultFirstKickoff}, ${adminSettings.defaultTasks.length} Standard-Aufgaben`);
+            scheduleCloudAutoSave();
+            if (showAlert) {
+                alert('Admin-Einstellungen wurden gespeichert und auf neue Runden angewendet!');
+            }
+        }
+
+        function resetAdminSettingsToDefault() {
+            if (!confirm('Alle Admin-Einstellungen (Standard-Aufgaben, Anspielzeiten, Kiosk-Stock) auf die Werkseinstellungen zurücksetzen?')) return;
+            adminSettings = getDefaultAdminSettings();
+            financeSettings.floatCounts = Object.assign({}, DEFAULT_FLOAT_COUNTS);
+            financeSettings.reserveStartBalance = 500;
+            recalcFloatFromCounts(false);
+            persistAdminSettingsLocal();
+            renderAdminSettingsSection();
+            renderFinanceSection();
+            logChange('Einstellungen', 'Werkseinstellungen wiederhergestellt', 'Standardwerte zurückgesetzt');
+            scheduleCloudAutoSave();
+        }
+
+        loadAdminSettingsFromLocalStorage();
+
         initDarkMode();
 
         recoverUnflushedSession();
